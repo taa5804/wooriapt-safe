@@ -854,8 +854,8 @@ async function aptHandleApartmentPage(req, res) {
     // 한 페이지에서 매매·전세·월세를 모두 다루므로 제목에 세 가지를 함께 표기
     const subject = [location, apartment || "아파트", "매매·전세·월세"].filter(Boolean).join(" ");
     const pageTitle = apartment
-      ? `${apartment} 실거래가·시세 조회 | 복비 50% 반값 - 우리아파트`
-      : `${place || city} 아파트 실거래가·시세 비교 | 복비 50% 반값 - 우리아파트`;
+      ? `${apartment} 복비 50% 반값·급매 매칭 | 우리아파트`
+      : `${place || city} 아파트 복비 50% 반값·급매 비교 | 우리아파트`;
 
     // 매매·전세·월세 3개 주소의 표준(canonical) 주소를 sale 하나로 통일 (중복 색인 방지)
     const canonical =
@@ -895,8 +895,8 @@ async function aptHandleApartmentPage(req, res) {
       : (hhCountNum >= 500 ? "중대형 주거 선호 단지" : (hhCountNum >= 200 ? "실거주 중심 알짜 단지" : "실속형 공동주택 단지"));
 
     const description = apartment
-      ? `${apartment}(${place}) 최신 실거래가와 급매 시세를 1초 만에 확인하세요. 매매·전세 거래 시 중개수수료 최대 50% 반값 할인과 안심 공인중개사 1:1 매칭 혜택을 제공합니다. (총 ${primaryHouseholds ? primaryHouseholds + "세대" : "국토부 등록"}${builtYear ? "·" + builtYear + "년 준공" : ""})`
-      : `${location} 아파트 단지별 최신 실거래가와 매매·전세 시세를 비교하세요. 안심 거래 등록 시 중개수수료 최대 50% 할인 및 1:1 맞춤 안심 매칭 지원.`;
+      ? `6억 매매 시 법정복비 240만→120만 원 반값 절약! ${apartment}(${place}) 최신 실거래·급매 확인 및 복비 50% 안심 매칭 (${primaryHouseholds ? primaryHouseholds + "세대" : "국토부 등록"}${builtYear ? "·" + builtYear + "년 준공" : ""}).`
+      : `6억 매매 시 법정복비 240만→120만 원 반값 절약! ${location} 아파트 단지별 최신 실거래·급매 비교 및 복비 50% 안심 매칭을 1초 만에 확인하세요.`;
 
     // Unique apartment rows in current 동 by 단지명
     const uniqueAptMap = new Map();
@@ -1186,6 +1186,9 @@ async function aptHandleApartmentPage(req, res) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${aptHtml(pageTitle)}</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <meta name="description" content="${aptHtml(description)}">
 <meta name="keywords" content="${aptHtml(apartment ? (apartment + ", " + apartment + " 실거래가, " + apartment + " 시세, " + apartment + " 매매, " + place + " 아파트, 우리아파트, 아파트 안심거래, 복비 50%, 중개수수료 반값") : (place + " 아파트, " + location + " 실거래가, 우리아파트, 안심거래, 중개수수료 50%"))}">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
@@ -1691,7 +1694,7 @@ p {
     </a>
     <div style="display:flex;gap:8px;align-items:center;">
       <a href="/map" style="font-size:12.5px;font-weight:800;color:#059669;background:#ecfdf5;border:1px solid #a7f3d0;padding:6px 11px;border-radius:999px;text-decoration:none;">💬 아파트 지도 위 말풍선</a>
-      <a href="/price" style="font-size:12.5px;font-weight:800;color:#1d4ed8;background:#eff6ff;border:1px solid #bfdbfe;padding:6px 11px;border-radius:999px;text-decoration:none;">🥬 오늘의 시세</a>
+      <a href="/broker-landing" style="font-size:12.5px;font-weight:800;color:#1d4ed8;background:#eff6ff;border:1px solid #bfdbfe;padding:6px 11px;border-radius:999px;text-decoration:none;">🏡 중개사 무료등록</a>
     </div>
   </div>
 
@@ -2519,8 +2522,8 @@ async function handleBrokerPage(req, res) {
 
     const brokerCount = rows.length;
     const title = broker
-      ? `${broker} (${place}) 공인중개사 전용 매물 10개 무료 등록방 | 우리아파트 안심거래 · 안심딜`
-      : `${location} 공인중개사 매물 10개 무료 등록방 (${brokerCount}곳 전용) | 우리아파트 안심거래 · 안심딜`;
+      ? `${broker}(${place}) 매물 10개 무료등록방 | 우리아파트`
+      : `${place || city} 공인중개사 매물 10개 무료등록방 | 우리아파트`;
 
     const description = broker
       ? `${location} ${broker} 대표님 전용 동별 매물 10개 무료 등록방입니다. ID(중개사 핸드폰번호 010)와 비밀번호 4자리만 입력하면 정식 매물 등록방이 즉시 열립니다. 가입·등록 무료, 미거래 시 무조건 0원, 1건~10건 거래 성사 시에만 33,000원(VAT포함).`
@@ -2600,6 +2603,9 @@ async function handleBrokerPage(req, res) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${html(title)}</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <meta name="description" content="${html(description)}">
 <meta name="keywords" content="${html(location + " 공인중개사, " + place + " 부동산 중개사 매물등록, " + (broker ? broker + ", " : "") + "우리아파트 안심거래 중개사, 안심딜 공인중개사, 부동산 매물 무료 등록, 공인중개사 플랫폼")}">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
@@ -2904,6 +2910,9 @@ async function handleStorePage(req, res) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${html(title)}</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <meta name="description" content="${html(description)}">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="${html(canonical)}">
