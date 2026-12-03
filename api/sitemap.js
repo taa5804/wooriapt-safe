@@ -8,7 +8,6 @@ const MART_SITEMAP_COUNT = 6;
 const WOORI_PAGES_LIST = [
   // [1순위] 우리아파트 안심거래 & 공인중개사 매물등록방 (priority: 1.0)
   { path: "/", priority: "1.0", changefreq: "daily" },
-  { path: "/home", priority: "1.0", changefreq: "daily" },
   { path: "/broker-landing", priority: "1.0", changefreq: "daily" },
   { path: "/broker-guide", priority: "1.0", changefreq: "daily" },
   { path: "/broker-signup", priority: "1.0", changefreq: "daily" },
@@ -29,10 +28,8 @@ const WOORI_PAGES_LIST = [
   { path: "/apt-condition", priority: "0.95", changefreq: "weekly" },
 
   // [2순위] 점포·상가 안심딜 & 상권분석 지도 (priority: 0.92)
-  { path: "/tools-center", priority: "0.92", changefreq: "daily" },
 
   // [3순위] 알라딘맘콕 분양·미분양 매칭 플랫폼 (priority: 0.85)
-  { path: "/sale-detail", priority: "0.95", changefreq: "daily" },
 
   // [4순위] 동네마트 플랫폼 (priority: 0.75)
   { path: "/mart-price", priority: "0.2", changefreq: "monthly" },
@@ -79,6 +76,39 @@ module.exports = async function handler(req, res) {
   const reqHost = isAnsim ? "www.ansimdeal.com" : isMartDomain ? "wooriapt.ai.kr" : "www.wooriapt.app";
   const SITE_ORIGIN = "https://" + reqHost;
   const lastmod = new Date().toISOString().split("T")[0];
+
+  if (req.query && req.query.mode === "rss") {
+    const pubDate = new Date().toUTCString();
+    const rssList = [
+      { path: "/", title: "우리아파트 안심거래 | 아파트 매매·전세 복비 50% 반값 직거래 매칭", desc: "전세사기·중개사고 걱정 없는 우리아파트 안심거래! 전국 아파트 실거래가 비교 및 복비 50% 반값 안심 매칭." },
+      { path: "/apt", title: "우리아파트 실거래가 조회·매칭기 | 복비 50% 반값 안심거래", desc: "국토교통부 실거래가 기반 전국 아파트 시세 조회 및 매수·임차 희망조건 1:1 매칭." },
+      { path: "/map", title: "우리아파트 안심거래 지도 | 단지 터치식 전평형 실거래", desc: "전국 아파트 단지 터치식 전평형 실거래가 지도 조회." },
+      { path: "/broker-landing", title: "공인중개사 매물 10개 무료등록방 · 매수요청 매칭 | 우리아파트", desc: "전국 매수·임차 희망조건 확인 및 공인중개사 동별 매물 10개 무료 등록방." },
+      { path: "/apt-buy", title: "아파트 매수·매매 희망조건 등록 | 수수료 50% 반값 계약", desc: "원하는 아파트 단지·예산·평형 등록 시 복비 50% 반값 매칭." },
+      { path: "/apt-jeonse", title: "아파트 전세 구하기·전세사기 예방 안심매칭 | 수수료 50% 절약", desc: "전세사기 예방 팩트체크 및 전세 복비 50% 반값 매칭." },
+      { path: "/apt-monthly", title: "아파트 월세·반전세 구하기 | 보증금·월세 맞춤 매칭 & 수수료 50%", desc: "아파트 월세·반전세 희망조건 맞춤 매칭 및 복비 50% 절감." },
+      { path: "/check", title: "우리동네아파트 | 허위매물·팔린매물 1초 팩트체크", desc: "국토교통부 실거래 DB 대조로 허위매물·이미 팔린 매물을 1초 만에 확인." },
+      { path: "/broker-guide", title: "안심거래 이용안내 | 우리아파트 안심거래", desc: "우리아파트 안심거래 이용 절차 및 법적 안심 보증 안내." },
+      { path: "/request", title: "거래 신청 | 우리아파트 안심거래", desc: "아파트 매매·전세·월세 희망조건 간편 등록 및 1:1 안심 매칭 신청." }
+    ];
+    let itemsXml = "";
+    for (const it of rssList) {
+      const link = (SITE_ORIGIN + it.path).replace(/&/g, "&amp;");
+      itemsXml += `  <item>\n    <title>${it.title}</title>\n    <link>${link}</link>\n    <guid>${link}</guid>\n    <description>${it.desc}</description>\n    <pubDate>${pubDate}</pubDate>\n  </item>\n`;
+    }
+    res.setHeader("Content-Type", "application/rss+xml; charset=utf-8");
+    res.setHeader("Cache-Control", "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400");
+    return res.status(200).send(
+      '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n<channel>\n' +
+      '  <title>우리아파트 안심거래</title>\n' +
+      `  <link>${SITE_ORIGIN}/</link>\n` +
+      '  <description>전국 아파트 실거래가 조회 및 중개수수료 50% 반값 안심거래 매칭 플랫폼</description>\n' +
+      '  <language>ko</language>\n' +
+      `  <lastBuildDate>${pubDate}</lastBuildDate>\n` +
+      itemsXml +
+      '</channel>\n</rss>'
+    );
+  }
 
   if (req.query && req.query.mode === "pages") {
     const list = isAnsim ? ANSIM_PAGES_LIST : WOORI_PAGES_LIST;
