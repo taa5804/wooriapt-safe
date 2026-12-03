@@ -91,12 +91,13 @@ module.exports = async function handler(req, res) {
       { path: "/broker-guide", title: "안심거래 이용안내 | 우리아파트 안심거래", desc: "우리아파트 안심거래 이용 절차 및 법적 안심 보증 안내." },
       { path: "/request", title: "거래 신청 | 우리아파트 안심거래", desc: "아파트 매매·전세·월세 희망조건 간편 등록 및 1:1 안심 매칭 신청." }
     ];
+    const escXml = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
     let itemsXml = "";
     for (const it of rssList) {
-      const link = (SITE_ORIGIN + it.path).replace(/&/g, "&amp;");
-      itemsXml += `  <item>\n    <title>${it.title}</title>\n    <link>${link}</link>\n    <guid>${link}</guid>\n    <description>${it.desc}</description>\n    <pubDate>${pubDate}</pubDate>\n  </item>\n`;
+      const link = escXml(SITE_ORIGIN + it.path);
+      itemsXml += `  <item>\n    <title>${escXml(it.title)}</title>\n    <link>${link}</link>\n    <guid isPermaLink="true">${link}</guid>\n    <description>${escXml(it.desc)}</description>\n    <pubDate>${pubDate}</pubDate>\n  </item>\n`;
     }
-    res.setHeader("Content-Type", "application/rss+xml; charset=utf-8");
+    res.setHeader("Content-Type", "application/xml; charset=utf-8");
     res.setHeader("Cache-Control", "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400");
     return res.status(200).send(
       '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n<channel>\n' +
