@@ -90,6 +90,10 @@
   ],
   "rewrites": [
     {
+      "source": "/presale-matcher",
+      "destination": "/presale-matcher.html"
+    },
+    {
       "source": "/apt-search",
       "destination": "/api/apt-page?mode=apt-page&region=서울특별시&city=강남구&place=역삼동"
     },
