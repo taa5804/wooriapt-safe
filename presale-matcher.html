@@ -866,6 +866,9 @@ html, body {
         <button type="button" id="adminLedgerBtn" class="btn-open-ledger" onclick="openLedgerModal()" style="display:none;">
           📋 본부장 상담 & 수수료 관리대장 (DB)
         </button>
+        <button type="button" onclick="openWooriTermsModal('all')" style="background:#ffffff; border:1.5px solid #2563eb; color:#1d4ed8; padding:6px 12px; border-radius:8px; font-size:12px; font-weight:900; cursor:pointer;">
+          📜 MGM·혜택 공식약관
+        </button>
         <button type="button" onclick="openPartnerModal()" style="background:rgba(214,178,110,0.16); border:1px solid rgba(214,178,110,0.55); color:#fce3a6; padding:6px 12px; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer;">
           🤝 분양사 MGM 무료 입점
         </button>
@@ -2032,10 +2035,16 @@ html, body {
         </div>
         <div class="form-group">
           <label>MGM 조건 및 정산 기준 (간략 기재)</label>
-          <input type="text" id="partnerMgmCond" class="form-input" placeholder="예: 계약 1건당 400만 원 / 계약금 완납 익월 정산">
+          <input type="text" id="partnerMgmCond" class="form-input" placeholder="예: 계약 1건당 400만 원 / 계약금 완납 익월 정산" required>
+        </div>
+        <div style="margin:10px 0; padding:10px 12px; background:#061524; border-radius:8px; border:1px solid rgba(148,163,184,0.3); font-size:12px; color:#cbd5e1;">
+          <label style="display:flex; align-items:flex-start; gap:7px; cursor:pointer; margin:0;">
+            <input type="checkbox" id="partnerTermsAgree" required style="margin-top:3px;">
+            <span><b>[필수]</b> 우리아파트 안심거래 표준 MGM 마케팅 대행(성과보수) 제휴 약관(v1.0)에 동의합니다. <a href="javascript:void(0)" onclick="openWooriTermsModal('partner')" style="color:#38bdf8; text-decoration:underline; font-weight:800;">[약관 전문 보기]</a></span>
+          </label>
         </div>
         <button type="submit" class="btn-director-inquiry" style="margin-top:12px; font-size:14.5px; padding:13px 0;">
-          🤝 무료 입점 및 MGM 제휴 신청하기
+          🤝 약관 동의 및 무료 입점 완료하기
         </button>
       </form>
     </div>
@@ -2141,5 +2150,46 @@ html, body {
   </div>
 </div>
 
+<!-- 읽기 전용 공식 MGM 제휴 및 VIP 혜택 표준 약관 모달 (수정 불가 고정본) -->
+<div id="wooriTermsModal" class="modal-overlay-generic">
+  <div class="modal-card-box" style="max-width:620px;">
+    <div class="modal-card-header">
+      <h3>📜 우리아파트 안심거래 공식 MGM 제휴 · VIP 혜택 표준 약관 (v1.0)</h3>
+      <button type="button" class="btn-close-modal" onclick="closeWooriTermsModal()">✕</button>
+    </div>
+    <div class="modal-card-body" style="background:#ffffff; color:#0f172a; font-size:12.5px; line-height:1.7;">
+      <div style="padding:8px 12px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; color:#1e40af; font-weight:800; font-size:11.5px; margin-bottom:14px;">
+        🔒 본 약관은 서버에 고정 배포된 읽기 전용 표준 약관이며, 제3자가 임의로 수정·변조할 수 없습니다. (제정일: 2026.12.04 / v1.0)
+      </div>
+      <div id="wooriTermsPartner" style="margin-bottom:18px;">
+        <h4 style="font-size:14px; font-weight:900; color:#1d4ed8; margin-bottom:8px; border-bottom:2px solid #1d4ed8; padding-bottom:4px;">[파트 1] 분양사 MGM 마케팅 대행(성과보수) 표준 제휴 약관</h4>
+        <p><b>제1조 (용역의 성격)</b> 본 계약은 부동산 중개·알선이 아닌, 플랫폼(우리아파트 안심거래)이 온·오프라인 홍보를 통해 신축 아파트 분양 현장으로 사전 지명 방문객을 연결하는 '분양 마케팅 대행 및 성과보수(CPA/CPS)' 계약입니다. 실제 분양 상담 및 계약 체결은 분양사 정식 직원이 수행합니다.</p>
+        <p style="margin-top:6px;"><b>제2조 (사전 지명 인정 및 타임스탬프 우선 원칙)</b> 플랫폼에 사전 지명 등록된 고객의 접수 시각(초 단위 타임스탬프)이 분양사 내부 CRM 등록 시각보다 빠른 경우, 이후 고객이 공식 홈페이지·대표번호 등 타 경로로 방문·계약하더라도 본 플랫폼의 유효 MGM 실적으로 인정합니다.</p>
+        <p style="margin-top:6px;"><b>제3조 (MGM 성과보수 및 정산)</b> 분양사는 입점 신청 시 기재·합의한 MGM 금액을 고객의 계약금 완납 기준 합의 기일(기본 익월 말) 이내에 세금계산서 발행(또는 원천징수) 방식으로 정산합니다.</p>
+        <p style="margin-top:6px;"><b>제4조 (제외 대상)</b> 지명 등록 이전의 기존 방문객, 허위·중복 등록, 정계약 해지 건은 정산 대상에서 제외합니다.</p>
+        <p style="margin-top:6px;"><b>제5조 (개인정보 보호)</b> 분양사는 전달받은 고객 연락처를 해당 단지 분양 상담 목적 외에 사용할 수 없으며 제3자에게 제공할 수 없습니다.</p>
+      </div>
+      <div id="wooriTermsCustomer">
+        <h4 style="font-size:14px; font-weight:900; color:#059669; margin-bottom:8px; border-bottom:2px solid #059669; padding-bottom:4px;">[파트 2] 고객용 VIP 지명 방문 및 입주 축하 혜택 약관</h4>
+        <p><b>제1조 (혜택 내용)</b> 본 페이지를 통해 사전 VIP 지명 등록 후 모델하우스 방문 및 정계약을 완료한 고객에게 최대 100만 원 상당의 입주 축하 지원(가전·이사·입주청소·인테리어 지원)을 제공합니다.</p>
+        <p style="margin-top:6px;"><b>제2조 (적용 조건)</b> 반드시 분양사 공식 홈페이지 직접 예약 이전에 본 플랫폼에서 사전 VIP 지명 등록을 완료해야 하며, 계약 완료 후 계약서 앞면 인증을 접수해야 합니다.</p>
+        <p style="margin-top:6px;"><b>제3조 (지급 시점)</b> 고객 계약금 완납 및 분양사의 플랫폼 정산이 완료된 직후(통상 계약금 완납 후 1~2개월 내) 투명하게 지급합니다.</p>
+        <p style="margin-top:6px;"><b>제4조 (지급 제외)</b> 사전 지명 없이 공식 홈페이지·대표번호로 먼저 방문한 경우, 기존 기방문객, 계약 해지 시에는 혜택 대상에서 제외됩니다.</p>
+      </div>
+      <button type="button" class="btn-director-inquiry" onclick="closeWooriTermsModal()" style="margin-top:16px;">확인 및 닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+window.openWooriTermsModal = function(sec) {
+  document.getElementById("wooriTermsPartner").style.display = (sec === "customer") ? "none" : "block";
+  document.getElementById("wooriTermsCustomer").style.display = (sec === "partner") ? "none" : "block";
+  document.getElementById("wooriTermsModal").classList.add("active");
+};
+window.closeWooriTermsModal = function() {
+  document.getElementById("wooriTermsModal").classList.remove("active");
+};
+</script>
 </body>
 </html>
