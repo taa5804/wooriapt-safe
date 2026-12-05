@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0">
+  <title>진로마트 전용 전단 수신함 | 스마트 사진 알림 체험</title>
+  <meta name="theme-color" content="#026430">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      background: #f1f5f3;
+      color: #111827;
+      line-height: 1.5;
+      padding-bottom: 84px;
+      transition: font-size 0.2s;
+    }
+    body.big-font { font-size: 18px; }
+    body.big-font .item-price { font-size: 22px !important; }
+    body.big-font .card-title { font-size: 19px !important; }
+    .wrap { max-width: 480px; margin: 0 auto; }
+
+    /* 상단 실제 스마트폰 웹푸시 시뮬레이션 알림 배너 */
+    .push-sim {
+      position: fixed; top: -240px; left: 50%; transform: translateX(-50%);
+      width: calc(100% - 20px); max-width: 460px; z-index: 9999;
+      background: #ffffff; border-radius: 18px; padding: 13px 14px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.35);
+      border: 1.5px solid #cbd5e1;
+      transition: top 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+    .push-sim.show { top: 12px; }
+    .push-sim-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11.5px; color: #64748b; margin-bottom: 6px; font-weight: 700;
+    }
+    .push-sim-app { display: flex; align-items: center; gap: 6px; color: #026430; font-weight: 900; }
+    .push-sim-dot { width: 16px; height: 16px; border-radius: 4px; background: #026430; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; }
+    .push-sim-title { font-size: 14.5px; font-weight: 900; color: #0f172a; margin-bottom: 3px; }
+    .push-sim-body { font-size: 12.5px; color: #334155; margin-bottom: 8px; }
+    .push-sim-img {
+      background: linear-gradient(135deg, #b91c1c, #dc2626);
+      border-radius: 10px; padding: 12px; color: #fff;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    /* 헤더 */
+    .hdr {
+      background: linear-gradient(135deg, #026430, #038240);
+      color: #ffffff; padding: 18px 16px 20px;
+      border-bottom-left-radius: 22px; border-bottom-right-radius: 22px;
+      box-shadow: 0 6px 18px rgba(2,100,48,0.22);
+    }
+    .hdr-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .mart-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.18); padding: 5px 11px; border-radius: 999px;
+      font-size: 12px; font-weight: 800;
+    }
+    .big-btn {
+      background: #ffffff; color: #026430; border: none; border-radius: 999px;
+      padding: 6px 11px; font-size: 12px; font-weight: 900; cursor: pointer;
+    }
+    .hdr h1 { font-size: 22px; font-weight: 900; letter-spacing: -0.4px; }
+    .hdr p { font-size: 13px; color: #d1fae5; margin-top: 3px; font-weight: 600; }
+
+    .cta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+    .cta-allow {
+      background: #facc15; color: #0f172a; border: none; border-radius: 12px;
+      padding: 12px 10px; font-size: 13px; font-weight: 900; cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+    }
+    .cta-demo {
+      background: rgba(255,255,255,0.16); color: #ffffff;
+      border: 1.5px solid rgba(255,255,255,0.65); border-radius: 12px;
+      padding: 12px 10px; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+
+    .status-pill {
+      margin: 12px 14px 0; padding: 10px 13px; border-radius: 12px;
+      background: #ecfdf5; border: 1px solid #6ee7b7;
+      color: #065f46; font-size: 12.5px; font-weight: 800;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .sec { padding: 14px 14px 0; }
+    .sec-label {
+      font-size: 12.5px; font-weight: 900; color: #026430;
+      margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between;
+    }
+
+    /* 쿠폰 카드 */
+    .coupon-card {
+      background: #ffffff; border: 2px dashed #026430; border-radius: 16px;
+      padding: 15px; box-shadow: 0 4px 14px rgba(0,0,0,0.05);
+    }
+    .coupon-top { display: flex; align-items: center; justify-content: space-between; }
+    .coupon-amt { font-size: 24px; font-weight: 900; color: #dc2626; }
+    .coupon-tag { background: #fef2f2; color: #b91c1c; font-size: 11px; font-weight: 900; padding: 4px 8px; border-radius: 6px; }
+    .barcode-box {
+      margin-top: 10px; background: #f8fafc; border-radius: 10px;
+      padding: 10px; text-align: center; border: 1px solid #e2e8f0;
+    }
+    .use-btn {
+      width: 100%; margin-top: 10px; padding: 11px; border: none; border-radius: 10px;
+      background: #026430; color: #fff; font-size: 13.5px; font-weight: 900; cursor: pointer;
+    }
+
+    /* 수신함 전단 카드 */
+    .inbox-card {
+      background: #ffffff; border-radius: 16px; padding: 15px;
+      margin-bottom: 12px; border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+    }
+    .inbox-card.hot { border: 2px solid #ef4444; }
+    .card-meta {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11.5px; color: #64748b; font-weight: 700; margin-bottom: 6px;
+    }
+    .badge-red { background: #dc2626; color: #fff; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 900; }
+    .badge-green { background: #026430; color: #fff; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 900; }
+    .badge-gray { background: #64748b; color: #fff; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 900; }
+    .card-title { font-size: 16.5px; font-weight: 900; color: #0f172a; margin-bottom: 10px; }
+
+    .price-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .price-item {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;
+      padding: 11px 10px;
+    }
+    .item-name { font-size: 13px; font-weight: 800; color: #1e293b; }
+    .item-unit { font-size: 11.5px; color: #64748b; margin-top: 2px; }
+    .item-orig { font-size: 11.5px; color: #94a3b8; text-decoration: line-through; margin-top: 5px; }
+    .item-price { font-size: 18px; font-weight: 900; color: #dc2626; }
+
+    .hot-banner {
+      background: linear-gradient(135deg, #991b1b, #dc2626);
+      color: #fff; border-radius: 12px; padding: 12px; margin-bottom: 10px;
+    }
+    .hot-banner strong { font-size: 15px; display: block; }
+    .hot-banner span { font-size: 12px; color: #fecaca; }
+
+    /* 하단 고정 바 */
+    .bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: #ffffff; border-top: 1px solid #cbd5e1;
+      padding: 10px 14px; z-index: 100;
+    }
+    .bottom-inner { max-width: 480px; margin: 0 auto; display: flex; gap: 8px; }
+    .b-btn1 {
+      flex: 1; padding: 12px; border-radius: 12px; border: none;
+      background: #026430; color: #fff; font-size: 13.5px; font-weight: 900; cursor: pointer;
+    }
+    .b-btn2 {
+      padding: 12px 14px; border-radius: 12px; border: 1.5px solid #026430;
+      background: #ecfdf5; color: #026430; font-size: 13px; font-weight: 900; cursor: pointer;
+    }
+
+    /* 모달 */
+    .modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+      z-index: 9000; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-box {
+      background: #fff; border-radius: 18px; max-width: 380px; width: 100%;
+      padding: 20px 18px; text-align: center;
+    }
+    .modal-box h3 { font-size: 18px; font-weight: 900; color: #026430; margin-bottom: 8px; }
+    .modal-box p { font-size: 13.5px; color: #334155; line-height: 1.6; margin-bottom: 14px; }
+    .guide-box {
+      background: #f0fdf4; border: 2px solid #16a34a; border-radius: 12px;
+      padding: 12px; margin-bottom: 14px; font-size: 13px; font-weight: 800; color: #166534;
+    }
+  </style>
+</head>
+<body>
+
+<!-- 상단 실제 스마트폰 사진 푸시 알림 미리보기 -->
+<div id="pushSim" class="push-sim" onclick="hidePushSim()">
+  <div class="push-sim-head">
+    <span class="push-sim-app"><span class="push-sim-dot">M</span> <span class="martNameTxt">진로마트</span> 전단 수신함</span>
+    <span>방금 전 · 터치하여 열기</span>
+  </div>
+  <div class="push-sim-title">🔥 오늘 저녁 6시 마감 떨이! 한돈 삼겹살 990원</div>
+  <div class="push-sim-body">단골 전용 1,000원 쿠폰이 수신함에 도착했습니다.</div>
+  <div class="push-sim-img">
+    <div>
+      <div style="font-size:11px;color:#fde047;font-weight:800;">오늘 단 2시간 한정</div>
+      <div style="font-size:16px;font-weight:900;">한돈 삼겹살 100g 990원</div>
+    </div>
+    <div style="background:#facc15;color:#0f172a;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:900;">전단 보기 ›</div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="hdr">
+    <div class="hdr-top">
+      <span class="mart-badge">🛒 앱 설치 없는 전용 전단 수신함</span>
+      <button type="button" class="big-btn" id="bigBtn" onclick="toggleBigFont()">🔍 큰 글씨</button>
+    </div>
+    <h1><span class="martNameTxt">진로마트</span> 전단 수신함</h1>
+    <p>오늘의 마감 특가 · 주말 전단지 · 할인 쿠폰이 이곳에 차곡차곡 쌓입니다.</p>
+    <div class="cta-row">
+      <button type="button" class="cta-allow" onclick="openAllowGuide()">🔔 특가 알림 + 쿠폰 받기</button>
+      <button type="button" class="cta-demo" onclick="showPushSim()">📱 사진 알림 체험하기</button>
+    </div>
+  </div>
+
+  <div class="status-pill" id="statusPill">
+    <span>📩 수신함 보관 전단: 총 3건</span>
+    <span id="permState" style="color:#026430;">알림 대기 중</span>
+  </div>
+
+  <!-- 1. 쿠폰함 -->
+  <div class="sec">
+    <div class="sec-label">
+      <span>🎁 내 할인 쿠폰함 (계산대 바로 사용)</span>
+      <span style="color:#dc2626;">오늘 사용 가능</span>
+    </div>
+    <div class="coupon-card">
+      <div class="coupon-top">
+        <div>
+          <div style="font-size:12.5px;font-weight:800;color:#475569;"><span class="martNameTxt">진로마트</span> 수신함 단골 전용</div>
+          <div class="coupon-amt">1,000원 즉시 할인</div>
+        </div>
+        <span class="coupon-tag">2만 원 이상 구매 시</span>
+      </div>
+      <div class="barcode-box">
+        <svg width="220" height="44" viewBox="0 0 220 44" aria-label="할인 쿠폰 바코드">
+          <rect x="6" y="2" width="4" height="36" fill="#0f172a"/><rect x="13" y="2" width="2" height="36" fill="#0f172a"/>
+          <rect x="19" y="2" width="6" height="36" fill="#0f172a"/><rect x="28" y="2" width="2" height="36" fill="#0f172a"/>
+          <rect x="34" y="2" width="4" height="36" fill="#0f172a"/><rect x="42" y="2" width="5" height="36" fill="#0f172a"/>
+          <rect x="51" y="2" width="2" height="36" fill="#0f172a"/><rect x="57" y="2" width="6" height="36" fill="#0f172a"/>
+          <rect x="67" y="2" width="3" height="36" fill="#0f172a"/><rect x="74" y="2" width="2" height="36" fill="#0f172a"/>
+          <rect x="80" y="2" width="5" height="36" fill="#0f172a"/><rect x="89" y="2" width="4" height="36" fill="#0f172a"/>
+          <rect x="97" y="2" width="2" height="36" fill="#0f172a"/><rect x="103" y="2" width="6" height="36" fill="#0f172a"/>
+          <rect x="113" y="2" width="3" height="36" fill="#0f172a"/><rect x="120" y="2" width="5" height="36" fill="#0f172a"/>
+          <rect x="129" y="2" width="2" height="36" fill="#0f172a"/><rect x="135" y="2" width="4" height="36" fill="#0f172a"/>
+          <rect x="143" y="2" width="6" height="36" fill="#0f172a"/><rect x="153" y="2" width="2" height="36" fill="#0f172a"/>
+          <rect x="159" y="2" width="5" height="36" fill="#0f172a"/><rect x="168" y="2" width="3" height="36" fill="#0f172a"/>
+          <rect x="175" y="2" width="6" height="36" fill="#0f172a"/><rect x="185" y="2" width="2" height="36" fill="#0f172a"/>
+          <rect x="191" y="2" width="5" height="36" fill="#0f172a"/><rect x="200" y="2" width="4" height="36" fill="#0f172a"/>
+          <rect x="208" y="2" width="6" height="36" fill="#0f172a"/>
+        </svg>
+        <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#334155;">8809-2026-1000-01</div>
+      </div>
+      <button type="button" class="use-btn" onclick="alert('✅ 계산대 직원에게 이 화면을 보여주시면 1,000원이 즉시 할인됩니다!')">계산대 직원 확인 (쿠폰 사용하기)</button>
+    </div>
+  </div>
+
+  <!-- 2. 수신함 전단 목록 -->
+  <div class="sec">
+    <div class="sec-label">
+      <span>📬 도착한 전단지 수신함 (최신순)</span>
+      <span style="color:#64748b;">알림 지워도 여기 보관됨</span>
+    </div>
+
+    <!-- 최신 1: 오늘 저녁 6시 마감 떨이 -->
+    <div class="inbox-card hot" id="hotCard">
+      <div class="card-meta">
+        <span class="badge-red">🔥 오늘 저녁 6시 마감 떨이</span>
+        <span>오늘 17:55 도착</span>
+      </div>
+      <div class="card-title">정육 · 수산 · 반찬 마감 초특가 (한정 수량)</div>
+      <div class="hot-banner">
+        <strong>오늘 밤 8시 마감 전까지 최대 40% 즉시 할인!</strong>
+        <span>신선식품 당일 소진 특가 · 조기 품절 주의</span>
+      </div>
+      <div class="price-grid">
+        <div class="price-item">
+          <div class="item-name">한돈 삼겹살 (구이용)</div>
+          <div class="item-unit">100g / 1인 2팩 한정</div>
+          <div class="item-orig">정상가 2,280원</div>
+          <div class="item-price">990원</div>
+        </div>
+        <div class="price-item">
+          <div class="item-name">당일 손질 활광어회</div>
+          <div class="item-unit">중(2~3인) 1팩</div>
+          <div class="item-orig">정상가 19,800원</div>
+          <div class="item-price">12,900원</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 최신 2: 이번 주말 특가 전단지 -->
+    <div class="inbox-card">
+      <div class="card-meta">
+        <span class="badge-green">📢 이번 주말 특가 전단</span>
+        <span>금요일 11:00 도착</span>
+      </div>
+      <div class="card-title">주말 3일 장보기 초특가 모음전 (금·토·일)</div>
+      <div class="price-grid">
+        <div class="price-item">
+          <div class="item-name">신선 특란 30구</div>
+          <div class="item-unit">1판 / 국내산</div>
+          <div class="item-orig">정상가 7,500원</div>
+          <div class="item-price">4,900원</div>
+        </div>
+        <div class="price-item">
+          <div class="item-name">산지직송 설향 딸기</div>
+          <div class="item-unit">500g / 1팩</div>
+          <div class="item-orig">정상가 10,900원</div>
+          <div class="item-price">6,900원</div>
+        </div>
+        <div class="price-item">
+          <div class="item-name">1등급 한우 국거리</div>
+          <div class="item-unit">100g / 양지·사태</div>
+          <div class="item-orig">정상가 4,200원</div>
+          <div class="item-price">2,480원</div>
+        </div>
+        <div class="price-item">
+          <div class="item-name">농심 신라면 멀티팩</div>
+          <div class="item-unit">5입 / 1묶음</div>
+          <div class="item-orig">정상가 4,500원</div>
+          <div class="item-price">3,480원</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 최신 3: 지난주 전단 보관함 -->
+    <div class="inbox-card" style="opacity:0.85;">
+      <div class="card-meta">
+        <span class="badge-gray">📋 지난 행사 보관</span>
+        <span>지난주 금요일 도착</span>
+      </div>
+      <div class="card-title" style="margin-bottom:4px;">지난주 김장·겨울맞이 특가 전단 (종료)</div>
+      <div style="font-size:12.5px;color:#64748b;">알림을 실수로 지우셔도 이전 행사 내역이 수신함에 그대로 남아 있습니다.</div>
+    </div>
+  </div>
+</div>
+
+<!-- 하단 고정 바 -->
+<div class="bottom-bar">
+  <div class="bottom-inner">
+    <button type="button" class="b-btn1" onclick="openHomeGuide()">📲 바탕화면에 전단함 아이콘 추가</button>
+    <button type="button" class="b-btn2" onclick="showPushSim()">🔔 알림 체험</button>
+  </div>
+</div>
+
+<!-- 알림 허용 안내 모달 -->
+<div id="allowModal" class="modal-bg" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal-box">
+    <h3>🔔 특가 알림 & 1,000원 쿠폰 받기</h3>
+    <p>잠시 후 화면에 뜨는 안내창에서<br><b>[허용]</b> 버튼만 딱 1번 눌러주세요!</p>
+    <div class="guide-box">👆 화면의 [알림 허용]을 누르면<br>매주 주말 전단 + 저녁 마감 떨이 사진이<br>휴대폰으로 바로 도착합니다.</div>
+    <button type="button" class="use-btn" onclick="requestRealNotif()">지금 바로 알림 허용하기</button>
+  </div>
+</div>
+
+<!-- 바탕화면 아이콘 추가 안내 모달 -->
+<div id="homeModal" class="modal-bg" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal-box">
+    <h3>📲 바탕화면에 전단함 추가</h3>
+    <p>앱을 깔 필요 없이 휴대폰 바탕화면에<br><b><span class="martNameTxt">진로마트</span> 아이콘</b>을 딱 꺼내둘 수 있습니다.</p>
+    <div class="guide-box" style="text-align:left;font-weight:700;">
+      • <b>갤럭시(삼성인터넷/크롬):</b> 우측 메뉴(≡ 또는 ⋮) → <b>[현재 페이지 추가 → 홈 화면]</b><br>
+      • <b>아이폰(사파리):</b> 하단 공유 버튼(□↑) → <b>[홈 화면에 추가]</b>
+    </div>
+    <button type="button" class="use-btn" onclick="document.getElementById('homeModal').classList.remove('open')">확인</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var params = new URLSearchParams(location.search);
+  var mart = params.get("mart") || "진로마트";
+  document.title = mart + " 전용 전단 수신함 | 스마트 사진 알림";
+  document.querySelectorAll(".martNameTxt").forEach(function(el){ el.textContent = mart; });
+
+  if ("Notification" in window && Notification.permission === "granted") {
+    document.getElementById("permState").textContent = "✅ 특가 알림 수신 중";
+  }
+
+  window.toggleBigFont = function() {
+    document.body.classList.toggle("big-font");
+    document.getElementById("bigBtn").textContent = document.body.classList.contains("big-font") ? "🔍 보통 글씨" : "🔍 큰 글씨";
+  };
+
+  var simTimer = null;
+  window.showPushSim = function() {
+    var el = document.getElementById("pushSim");
+    el.classList.add("show");
+    clearTimeout(simTimer);
+    simTimer = setTimeout(function(){ el.classList.remove("show"); }, 5500);
+  };
+  window.hidePushSim = function() {
+    document.getElementById("pushSim").classList.remove("show");
+    document.getElementById("hotCard").scrollIntoView({ behavior: "smooth" });
+  };
+
+  window.openAllowGuide = function() {
+    document.getElementById("allowModal").classList.add("open");
+  };
+  window.openHomeGuide = function() {
+    document.getElementById("homeModal").classList.add("open");
+  };
+
+  window.requestRealNotif = function() {
+    document.getElementById("allowModal").classList.remove("open");
+    if ("Notification" in window) {
+      Notification.requestPermission().then(function(p) {
+        if (p === "granted") {
+          document.getElementById("permState").textContent = "✅ 특가 알림 수신 중";
+          showPushSim();
+        } else {
+          showPushSim();
+          alert("브라우저 알림이 차단되어 있어 화면 미리보기로 보여드립니다.");
+        }
+      });
+    } else {
+      showPushSim();
+    }
+  };
+})();
+</script>
+</body>
+</html>

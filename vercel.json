@@ -90,6 +90,10 @@
   ],
   "rewrites": [
     {
+      "source": "/mart-inbox",
+      "destination": "/mart-inbox.html"
+    },
+    {
       "source": "/mgm-confirm",
       "destination": "/mgm-confirm.html"
     },
