@@ -870,7 +870,7 @@ html, body {
           📜 MGM·혜택 공식약관
         </button>
         <button type="button" onclick="openPartnerModal()" style="background:rgba(214,178,110,0.16); border:1px solid rgba(214,178,110,0.55); color:#fce3a6; padding:6px 12px; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer;">
-          🤝 분양사 MGM 무료 입점
+          ⚡ 분양 현장 10초 무료 등록
         </button>
         <span id="resetBtn" style="color:#38bdf8; cursor:pointer; font-size:12px; font-weight:800;">전체 초기화 ↺</span>
       </div>
@@ -1735,7 +1735,6 @@ html, body {
     var pRegion = document.getElementById("partnerRegion").value.trim();
     var pName = document.getElementById("partnerDirectorName").value.trim();
     var pPhone = document.getElementById("partnerDirectorPhone").value.trim();
-    var pMgm = document.getElementById("partnerMgmCond").value.trim();
     if (!pApt || !pPhone) {
       alert("단지명과 담당자 휴대폰번호를 입력해 주세요.");
       return;
@@ -1745,11 +1744,12 @@ html, body {
       var pList = JSON.parse(localStorage.getItem(pKey) || "[]");
       pList.unshift({
         date: new Date().toISOString().slice(0,19).replace("T"," "),
-        apt: pApt, region: pRegion, name: pName, phone: pPhone, mgm: pMgm
+        step: "step1_light_register",
+        apt: pApt, region: pRegion, name: pName, phone: pPhone
       });
       localStorage.setItem(pKey, JSON.stringify(pList));
     } catch(err) {}
-    alert("✅ 분양사 MGM 무료 입점 신청이 접수되었습니다!\n\n• 단지명: " + pApt + "\n• 담당자: " + pName + " (" + pPhone + ")\n\n검토 후 본사(062-952-4150)에서 빠르게 연락드리겠습니다.");
+    alert("✅ 현장 무료 등록이 완료되었습니다!\n\n• 단지명: " + pApt + "\n• 담당자: " + pName + " (" + pPhone + ")\n\n실수요자 방문 예약이 접수되면 담당자님 휴대폰으로 1:1 비공개 매칭 안내를 드립니다.");
     e.target.reset();
     closePartnerModal();
   };
@@ -2008,13 +2008,13 @@ html, body {
 <div id="partnerApplyModal" class="modal-overlay-generic">
   <div class="modal-card-box" style="max-width:460px;">
     <div class="modal-card-header">
-      <h3>🤝 분양사 MGM 무료 입점 신청 (광고비 0원)</h3>
+      <h3>⚡ 분양 현장 10초 무료 등록 (초기 비용 0원)</h3>
       <button type="button" class="btn-close-modal" onclick="closePartnerModal()">✕</button>
     </div>
     <div class="modal-card-body">
-      <div style="padding:10px 12px; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.4); border-radius:8px; font-size:12.5px; color:#a7f3d0; line-height:1.5; margin-bottom:14px;">
-        • 가입비·광고비·선입금 <b>0원</b> (계약 성사 시 MGM 성과 정산)<br>
-        • 우리아파트 안심거래 매매·갈아타기 실수요자 지명 방문 연결
+      <div style="padding:10px 12px; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.4); border-radius:8px; font-size:12.5px; color:#a7f3d0; line-height:1.55; margin-bottom:14px;">
+        • 초기 비용 · 광고비 <b>0원</b> — 현장 등록만 해두시면 매매·갈아타기 실수요자 방문 예약을 연결해 드립니다.<br>
+        • <b>단가 비공개 원칙:</b> MGM 조건은 외부에 절대 공개되지 않으며, 실제 방문객 매칭 시 담당자님과 <b>1:1 비공개</b>로 확정합니다.
       </div>
       <form onsubmit="submitPartnerApply(event)">
         <div class="form-group">
@@ -2026,25 +2026,21 @@ html, body {
           <input type="text" id="partnerRegion" class="form-input" placeholder="예: 광주광역시 북구" required>
         </div>
         <div class="form-group">
-          <label>담당 본부장 / 팀장 성함</label>
+          <label>담당 본부장 / 팀장 직책 및 성함</label>
           <input type="text" id="partnerDirectorName" class="form-input" placeholder="예: 김OO 본부장" required>
         </div>
         <div class="form-group">
           <label>담당자 직통 휴대폰 (010)</label>
           <input type="tel" id="partnerDirectorPhone" class="form-input" placeholder="예: 010-1234-5678" required>
         </div>
-        <div class="form-group">
-          <label>MGM 조건 및 정산 기준 (간략 기재)</label>
-          <input type="text" id="partnerMgmCond" class="form-input" placeholder="예: 계약 1건당 400만 원 / 계약금 완납 익월 정산" required>
-        </div>
         <div style="margin:10px 0; padding:10px 12px; background:#061524; border-radius:8px; border:1px solid rgba(148,163,184,0.3); font-size:12px; color:#cbd5e1;">
           <label style="display:flex; align-items:flex-start; gap:7px; cursor:pointer; margin:0;">
             <input type="checkbox" id="partnerTermsAgree" required style="margin-top:3px;">
-            <span><b>[필수]</b> 우리아파트 안심거래 표준 MGM 마케팅 대행(성과보수) 제휴 약관(v1.0)에 동의합니다. <a href="javascript:void(0)" onclick="openWooriTermsModal('partner')" style="color:#38bdf8; text-decoration:underline; font-weight:800;">[약관 전문 보기]</a></span>
+            <span><b>[필수]</b> 현장 등록 및 방문객 매칭 안내를 위한 연락처 수집·이용에 동의합니다.</span>
           </label>
         </div>
         <button type="submit" class="btn-director-inquiry" style="margin-top:12px; font-size:14.5px; padding:13px 0;">
-          🤝 약관 동의 및 무료 입점 완료하기
+          ⚡ 10초 만에 현장 무료 등록하기
         </button>
       </form>
     </div>
@@ -2165,7 +2161,7 @@ html, body {
         <h4 style="font-size:14px; font-weight:900; color:#1d4ed8; margin-bottom:8px; border-bottom:2px solid #1d4ed8; padding-bottom:4px;">[파트 1] 분양사 MGM 마케팅 대행(성과보수) 표준 제휴 약관</h4>
         <p><b>제1조 (용역의 성격)</b> 본 계약은 부동산 중개·알선이 아닌, 플랫폼(우리아파트 안심거래)이 온·오프라인 홍보를 통해 신축 아파트 분양 현장으로 사전 지명 방문객을 연결하는 '분양 마케팅 대행 및 성과보수(CPA/CPS)' 계약입니다. 실제 분양 상담 및 계약 체결은 분양사 정식 직원이 수행합니다.</p>
         <p style="margin-top:6px;"><b>제2조 (사전 지명 인정 및 타임스탬프 우선 원칙)</b> 플랫폼에 사전 지명 등록된 고객의 접수 시각(초 단위 타임스탬프)이 분양사 내부 CRM 등록 시각보다 빠른 경우, 이후 고객이 공식 홈페이지·대표번호 등 타 경로로 방문·계약하더라도 본 플랫폼의 유효 MGM 실적으로 인정합니다.</p>
-        <p style="margin-top:6px;"><b>제3조 (MGM 성과보수 및 정산)</b> 분양사는 입점 신청 시 기재·합의한 MGM 금액을 고객의 계약금 완납 기준 합의 기일(기본 익월 말) 이내에 세금계산서 발행(또는 원천징수) 방식으로 정산합니다.</p>
+        <p style="margin-top:6px;"><b>제3조 (건별 MGM 금액 및 지급 시기 확약)</b> 분양사는 실제 방문 고객 인계 직전 전용 확약 페이지(/mgm-confirm)에서 직접 입력·동의한 MGM 금액과 지급 시기(정계약/계약금 완납 후 7일 이내 · 익월 15일 · 익월 말일 중 확정)에 따라 세금계산서 발행 또는 3.3% 원천징수 방식으로 정산합니다. 인계받은 고객의 동반 가족·대리인 명의 계약도 동일하게 인정됩니다.</p>
         <p style="margin-top:6px;"><b>제4조 (제외 대상)</b> 지명 등록 이전의 기존 방문객, 허위·중복 등록, 정계약 해지 건은 정산 대상에서 제외합니다.</p>
         <p style="margin-top:6px;"><b>제5조 (개인정보 보호)</b> 분양사는 전달받은 고객 연락처를 해당 단지 분양 상담 목적 외에 사용할 수 없으며 제3자에게 제공할 수 없습니다.</p>
       </div>

@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>우리아파트 안심거래 | VIP 지명 방문 고객 인계 및 MGM 확약</title>
+  <meta name="robots" content="noindex, nofollow">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      background: #0b1524;
+      color: #f1f5f9;
+      line-height: 1.55;
+      padding: 16px 14px 48px;
+    }
+    .wrap { max-width: 520px; margin: 0 auto; }
+    .top-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .brand-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 999px;
+      background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.4);
+      color: #7dd3fc; font-size: 12px; font-weight: 800;
+    }
+    .home-link { color: #94a3b8; font-size: 12px; text-decoration: none; font-weight: 700; }
+    .card {
+      background: #111f36;
+      border: 1px solid rgba(148,163,184,0.22);
+      border-radius: 16px;
+      padding: 18px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.3);
+    }
+    .hero-title { font-size: 19px; font-weight: 900; color: #ffffff; margin-bottom: 6px; }
+    .hero-sub { font-size: 13px; color: #cbd5e1; }
+    .lock-banner {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: rgba(250,204,21,0.12);
+      border: 1px solid rgba(250,204,21,0.45);
+      border-radius: 10px;
+      font-size: 12.5px;
+      color: #fde047;
+      font-weight: 700;
+    }
+    .info-grid {
+      display: grid; grid-template-columns: 92px 1fr; gap: 8px 10px;
+      font-size: 13.5px; margin-top: 10px;
+    }
+    .info-label { color: #94a3b8; font-weight: 700; }
+    .info-val { color: #ffffff; font-weight: 800; }
+    .masked-pill {
+      display: inline-block; padding: 2px 8px; border-radius: 6px;
+      background: rgba(248,113,113,0.18); border: 1px solid rgba(248,113,113,0.45);
+      color: #fca5a5; font-size: 12.5px; font-weight: 800;
+    }
+    .section-title {
+      font-size: 15px; font-weight: 900; color: #38bdf8;
+      margin-bottom: 12px; padding-bottom: 8px;
+      border-bottom: 1px solid rgba(56,189,248,0.25);
+    }
+    .fg { margin-bottom: 13px; }
+    .fg label {
+      display: block; font-size: 12.5px; font-weight: 800; color: #cbd5e1; margin-bottom: 5px;
+    }
+    .fi, .fs {
+      width: 100%; padding: 11px 12px; border-radius: 10px;
+      border: 1px solid rgba(148,163,184,0.35);
+      background: #091322; color: #ffffff; font-size: 14px; font-weight: 700;
+      outline: none;
+    }
+    .fi:focus, .fs:focus { border-color: #38bdf8; }
+    .row-2 { display: grid; grid-template-columns: 1fr 125px; gap: 8px; }
+    .agree-box {
+      background: #081220; border: 1px solid rgba(148,163,184,0.28);
+      border-radius: 10px; padding: 11px 12px; margin-bottom: 10px;
+      font-size: 12.5px; color: #e2e8f0;
+    }
+    .agree-box label {
+      display: flex; align-items: flex-start; gap: 8px; cursor: pointer; font-weight: 600;
+    }
+    .agree-box input[type="checkbox"] {
+      width: 17px; height: 17px; margin-top: 2px; flex-shrink: 0; accent-color: #10b981;
+    }
+    .btn-primary {
+      width: 100%; padding: 15px 14px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff; font-size: 15.5px; font-weight: 900; cursor: pointer;
+      box-shadow: 0 8px 20px rgba(16,185,129,0.3);
+      margin-top: 6px;
+    }
+    .btn-secondary {
+      width: 100%; padding: 12px 14px; border-radius: 10px;
+      border: 1px solid rgba(56,189,248,0.45);
+      background: rgba(56,189,248,0.12); color: #7dd3fc;
+      font-size: 13.5px; font-weight: 800; cursor: pointer; margin-top: 8px;
+      text-decoration: none; display: block; text-align: center;
+    }
+    .unlocked-box {
+      display: none;
+      background: linear-gradient(135deg, #064e3b, #065f46);
+      border: 2px solid #34d399;
+      border-radius: 16px;
+      padding: 18px 16px;
+      margin-bottom: 14px;
+    }
+    .cert-box {
+      background: #081426; border: 1px solid rgba(52,211,153,0.45);
+      border-radius: 12px; padding: 12px; margin-top: 12px;
+      font-size: 12.5px; color: #d1fae5; line-height: 1.65;
+    }
+    .call-btn {
+      display: block; width: 100%; text-align: center; text-decoration: none;
+      padding: 14px; border-radius: 12px; margin-top: 12px;
+      background: #facc15; color: #0f172a; font-size: 16px; font-weight: 900;
+    }
+    .admin-panel {
+      display: none;
+      background: #17253d; border: 1.5px dashed #facc15;
+      border-radius: 14px; padding: 16px; margin-bottom: 16px;
+    }
+    .admin-title { font-size: 14.5px; font-weight: 900; color: #fde047; margin-bottom: 10px; }
+    .out-area {
+      width: 100%; min-height: 110px; padding: 10px; border-radius: 8px;
+      background: #081220; color: #e2e8f0; border: 1px solid #334155;
+      font-size: 12.5px; margin-top: 8px; font-family: inherit;
+    }
+    .foot-note {
+      text-align: center; font-size: 11.5px; color: #64748b; margin-top: 14px; line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top-bar">
+    <span class="brand-badge">🔒 우리아파트 안심거래 · 비공개 고객 인계</span>
+    <a href="/presale-matcher" class="home-link">분양 VIP 메인 ›</a>
+  </div>
+
+  <!-- 관리자(대표님) 전용 링크 생성기 (?admin=1 접속 시 표시) -->
+  <div id="adminPanel" class="admin-panel">
+    <div class="admin-title">🛠 대표님 전용 — 본부장 발송용 2단계 확약 링크 생성기</div>
+    <div class="fg"><label>분양 현장명</label><input id="aSite" class="fi" placeholder="예: 광주 첨단 OO아파트"></div>
+    <div class="fg"><label>담당 본부장/팀장명</label><input id="aDir" class="fi" placeholder="예: 김OO 본부장"></div>
+    <div class="fg"><label>방문 고객 실명</label><input id="aCname" class="fi" placeholder="예: 박민수"></div>
+    <div class="fg"><label>방문 고객 휴대폰 (010)</label><input id="aCphone" class="fi" placeholder="예: 010-1234-5678"></div>
+    <div class="fg"><label>방문 희망 일시</label><input id="aVdate" class="fi" placeholder="예: 2026-12-06 오후 2시"></div>
+    <button type="button" class="btn-primary" onclick="genLink()">🔗 본부장 발송 링크 & 문자 생성</button>
+    <textarea id="aOut" class="out-area" readonly placeholder="생성된 본부장 발송용 LMS 문구와 링크가 여기에 표시됩니다."></textarea>
+    <button type="button" class="btn-secondary" onclick="copyAdminOut()">📋 생성된 본부장 문자 복사하기</button>
+  </div>
+
+  <!-- 상단 고객 인계 요약 카드 -->
+  <div class="card">
+    <div class="hero-title">VIP 지명 방문 고객 배정 안내</div>
+    <div class="hero-sub">아래 실수요자 고객의 모델하우스 방문 예약이 접수되었습니다.</div>
+    <div class="info-grid">
+      <div class="info-label">분양 현장</div>
+      <div class="info-val" id="vSite">-</div>
+      <div class="info-label">담당자</div>
+      <div class="info-val" id="vDirector">-</div>
+      <div class="info-label">방문 희망</div>
+      <div class="info-val" id="vDate">-</div>
+      <div class="info-label">고객 성함</div>
+      <div class="info-val" id="vCname"><span class="masked-pill">블라인드 보호 중</span></div>
+      <div class="info-label">고객 연락처</div>
+      <div class="info-val" id="vCphone"><span class="masked-pill">확약 후 즉시 공개</span></div>
+    </div>
+    <div class="lock-banner" id="lockBanner">
+      🔒 아래 MGM 금액·지급 시기를 입력하고 확약 버튼을 누르시면 고객 실명과 전체 연락처가 즉시 공개됩니다.
+    </div>
+  </div>
+
+  <!-- 확약 완료 후 공개되는 고객 전체 연락처 & 전자 확약 증명서 -->
+  <div id="unlockedBox" class="unlocked-box">
+    <div style="font-size:17px; font-weight:900; color:#ffffff;">✅ MGM 확약 완료 — 고객 연락처가 공개되었습니다</div>
+    <div class="info-grid" style="margin-top:12px;">
+      <div class="info-label" style="color:#a7f3d0;">고객 실명</div>
+      <div class="info-val" id="uCname" style="font-size:16px;">-</div>
+      <div class="info-label" style="color:#a7f3d0;">고객 휴대폰</div>
+      <div class="info-val" id="uCphone" style="font-size:18px; color:#fde047;">-</div>
+    </div>
+    <a id="uCallBtn" href="#" class="call-btn">📞 고객에게 바로 전화하기</a>
+    <div class="cert-box" id="certText"></div>
+    <button type="button" class="btn-secondary" onclick="copyCert()">📋 전자 확약 내역 복사하기</button>
+    <a id="uSmsBtn" href="#" class="btn-secondary" style="background:rgba(16,185,129,0.2); border-color:#34d399; color:#a7f3d0;">📩 본사(010-2286-4150)에 확약 완료 문자 전송</a>
+  </div>
+
+  <!-- 2단계 본부장 원클릭 MGM 확약 폼 -->
+  <div class="card" id="confirmCard">
+    <div class="section-title">📝 건별 MGM 조건 입력 및 지급 확약 (10초 완료)</div>
+    <form onsubmit="submitConfirm(event)">
+      <div class="fg">
+        <label>1. 계약 1건당 MGM 지급 금액 (필수 · 외부 비공개)</label>
+        <div class="row-2">
+          <input type="number" id="mAmount" class="fi" placeholder="숫자 입력 (예: 500)" min="10" required>
+          <select id="mVat" class="fs">
+            <option value="만 원 (VAT 별도)">만 원 (VAT 별도)</option>
+            <option value="만 원 (VAT 포함)">만 원 (VAT 포함)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="fg">
+        <label>2. MGM 지급 시기 (필수 · 명확 기한 선택)</label>
+        <select id="mPayDate" class="fs" required>
+          <option value="">지급 시기를 선택해 주세요</option>
+          <option value="정계약서 발행(계약금 10% 완납) 후 7일 이내">정계약서 발행(계약금 10% 완납) 후 7일 이내</option>
+          <option value="정계약서 발행(계약금 10% 완납) 후 익월 15일">정계약서 발행(계약금 10% 완납) 후 익월 15일</option>
+          <option value="정계약서 발행(계약금 10% 완납) 후 익월 말일">정계약서 발행(계약금 10% 완납) 후 익월 말일</option>
+        </select>
+      </div>
+
+      <div class="fg">
+        <label>3. 정산 방식 (필수)</label>
+        <select id="mMethod" class="fs" required>
+          <option value="세금계산서 발행 후 계좌이체">세금계산서 발행 후 계좌이체</option>
+          <option value="사업소득(3.3%) 원천징수 후 계좌이체">사업소득(3.3%) 원천징수 후 계좌이체</option>
+        </select>
+      </div>
+
+      <div class="fg">
+        <label>4. 담당 본부장 / 팀장 확인 성함 및 직통 010</label>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <input type="text" id="mDirName" class="fi" placeholder="예: 김OO 본부장" required>
+          <input type="tel" id="mDirPhone" class="fi" placeholder="010-0000-0000" required>
+        </div>
+      </div>
+
+      <div class="agree-box">
+        <label>
+          <input type="checkbox" id="chk1" required>
+          <span><b>[필수]</b> 본인은 위 입력한 MGM 금액 및 지급 기한에 동의하며, 인계받은 고객(또는 동반 가족·대리인)이 본 현장을 계약할 경우 약정 기한 내에 수수료를 지급할 것을 확약합니다. (본 전자 기록은 상법상 용역 계약의 증거로 활용됩니다.)</span>
+        </label>
+      </div>
+
+      <div class="agree-box">
+        <label>
+          <input type="checkbox" id="chk2" required>
+          <span><b>[필수]</b> 기존 중복 고객 여부를 방문 전 확인하며, 방문 완료 후 기존 고객을 사유로 한 정산 거절이 불가함에 동의합니다.</span>
+        </label>
+      </div>
+
+      <button type="submit" class="btn-primary">🔓 확약 동의하고 고객 전체 연락처 확인하기</button>
+    </form>
+  </div>
+
+  <div class="foot-note">
+    우리아파트 안심거래 분양 마케팅 대행(성과보수) 비공개 확약 시스템<br>
+    본사 문의: 062-952-4150 · 입력하신 MGM 조건은 일반 고객에게 절대 공개되지 않습니다.
+  </div>
+</div>
+
+<script>
+(function() {
+  var params = new URLSearchParams(location.search);
+  var site = params.get("site") || "광주 신축 아파트 (샘플)";
+  var director = params.get("director") || "담당 본부장님";
+  var cname = params.get("cname") || "김민수";
+  var cphone = params.get("cphone") || "010-4821-9304";
+  var vdate = params.get("vdate") || "협의 후 확정 (방문 예약 접수)";
+
+  if (params.get("admin") === "1") {
+    document.getElementById("adminPanel").style.display = "block";
+  }
+
+  function maskName(n) {
+    if (!n) return "***";
+    if (n.length <= 2) return n[0] + "*";
+    return n[0] + "*" + n.slice(2);
+  }
+  function maskPhone(p) {
+    var d = (p || "").replace(/[^0-9]/g, "");
+    if (d.length >= 10) return d.slice(0,3) + "-****-" + d.slice(-4);
+    return "010-****-****";
+  }
+
+  document.getElementById("vSite").textContent = site;
+  document.getElementById("vDirector").textContent = director;
+  document.getElementById("vDate").textContent = vdate;
+  document.getElementById("vCname").innerHTML = '<span class="masked-pill">' + maskName(cname) + '님 (확약 전 블라인드)</span>';
+  document.getElementById("vCphone").innerHTML = '<span class="masked-pill">' + maskPhone(cphone) + ' (확약 후 공개)</span>';
+  if (params.get("director")) document.getElementById("mDirName").value = director;
+
+  var lastCert = "";
+
+  window.submitConfirm = function(e) {
+    e.preventDefault();
+    var amt = document.getElementById("mAmount").value.trim();
+    var vat = document.getElementById("mVat").value;
+    var payDate = document.getElementById("mPayDate").value;
+    var method = document.getElementById("mMethod").value;
+    var dName = document.getElementById("mDirName").value.trim();
+    var dPhone = document.getElementById("mDirPhone").value.trim();
+    if (!amt || !payDate || !dName || !dPhone) {
+      alert("필수 항목을 모두 입력해 주세요.");
+      return;
+    }
+
+    var now = new Date();
+    var ts = now.getFullYear() + "-" + String(now.getMonth()+1).padStart(2,"0") + "-" + String(now.getDate()).padStart(2,"0") + " " +
+             String(now.getHours()).padStart(2,"0") + ":" + String(now.getMinutes()).padStart(2,"0") + ":" + String(now.getSeconds()).padStart(2,"0");
+    var code = "MGM-" + now.getFullYear() + String(now.getMonth()+1).padStart(2,"0") + String(now.getDate()).padStart(2,"0") + "-" + Math.floor(1000 + Math.random()*9000);
+
+    var rec = {
+      code: code, timestamp: ts, site: site,
+      director: dName, director_phone: dPhone,
+      customer_name: cname, customer_phone: cphone, visit_date: vdate,
+      mgm_amount: amt + vat, pay_date: payDate, pay_method: method,
+      family_clause_agreed: true, no_duplicate_after_visit_agreed: true
+    };
+    try {
+      var list = JSON.parse(localStorage.getItem("wooriapt_mgm_confirms_v1") || "[]");
+      list.unshift(rec);
+      localStorage.setItem("wooriapt_mgm_confirms_v1", JSON.stringify(list));
+    } catch(err) {}
+
+    lastCert =
+      "■ [우리아파트 안심거래] 전자 MGM 지급 확약서\n" +
+      "• 확약번호: " + code + "\n" +
+      "• 확약일시: " + ts + "\n" +
+      "• 분양현장: " + site + "\n" +
+      "• 확약담당: " + dName + " (" + dPhone + ")\n" +
+      "• 배정고객: " + cname + " (" + cphone + ")\n" +
+      "• 약정MGM: 계약 1건당 " + amt + vat + "\n" +
+      "• 지급시기: " + payDate + "\n" +
+      "• 정산방식: " + method + "\n" +
+      "※ 동반 가족·대리인 명의 계약 포함 / 방문 전 중복 여부 확인 동의 완료";
+
+    document.getElementById("uCname").textContent = cname + "님";
+    document.getElementById("uCphone").textContent = cphone;
+    document.getElementById("uCallBtn").href = "tel:" + cphone.replace(/[^0-9]/g, "");
+    document.getElementById("certText").innerHTML = lastCert.replace(/\n/g, "<br>");
+    document.getElementById("uSmsBtn").href = "sms:01022864150?body=" + encodeURIComponent(lastCert);
+
+    document.getElementById("vCname").textContent = cname + "님";
+    document.getElementById("vCphone").textContent = cphone;
+    document.getElementById("lockBanner").style.display = "none";
+    document.getElementById("confirmCard").style.display = "none";
+    document.getElementById("unlockedBox").style.display = "block";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  window.copyCert = function() {
+    if (!lastCert) return;
+    navigator.clipboard.writeText(lastCert).then(function() {
+      alert("전자 확약 내역이 복사되었습니다.");
+    });
+  };
+
+  window.genLink = function() {
+    var s = document.getElementById("aSite").value.trim() || "광주 신축 아파트 (샘플)";
+    var d = document.getElementById("aDir").value.trim() || "담당 본부장님";
+    var cn = document.getElementById("aCname").value.trim() || "김민수";
+    var cp = document.getElementById("aCphone").value.trim() || "010-1234-5678";
+    var vd = document.getElementById("aVdate").value.trim() || "협의 후 방문";
+    var url = "https://www.wooriapt.app/mgm-confirm?site=" + encodeURIComponent(s) +
+              "&director=" + encodeURIComponent(d) +
+              "&cname=" + encodeURIComponent(cn) +
+              "&cphone=" + encodeURIComponent(cp) +
+              "&vdate=" + encodeURIComponent(vd);
+    var sms =
+      "[우리아파트 안심거래] VIP 지명 방문 고객 배정 안내\n\n" +
+      "■ 현장명: " + s + "\n" +
+      "■ 고객명: " + maskName(cn) + "님 (" + maskPhone(cp) + ")\n" +
+      "■ 방문희망: " + vd + "\n\n" +
+      "▶ 아래 비공개 링크에서 MGM 금액·지급 시기 입력 및 10초 확약 후 고객 전체 연락처를 바로 확인하세요.\n" +
+      url + "\n\n" +
+      "※ 기존 중복 고객인 경우 방문 전 즉시 회신 부탁드립니다.\n" +
+      "※ 문의: 우리아파트 안심거래 본사 062-952-4150";
+    document.getElementById("aOut").value = sms;
+  };
+
+  window.copyAdminOut = function() {
+    var v = document.getElementById("aOut").value;
+    if (!v) return;
+    navigator.clipboard.writeText(v).then(function() {
+      alert("본부장 발송용 문자가 복사되었습니다.");
+    });
+  };
+})();
+</script>
+</body>
+</html>
