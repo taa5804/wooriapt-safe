@@ -330,6 +330,16 @@
       "• 정산방식: " + method + "\n" +
       "※ 동반 가족·대리인 명의 계약 포함 / 방문 전 중복 여부 확인 동의 완료";
 
+    fetch("/api/mgm-ledger", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        step: "MGM_STEP2", platform: "우리아파트 안심거래", code: code, timestamp: ts,
+        site: site, director: dName, phone: dPhone,
+        customer_name: cname, customer_phone: cphone, visit_date: vdate,
+        mgm_amount: amt + vat, pay_date: payDate, pay_method: method
+      })
+    }).catch(function(){});
     document.getElementById("uCname").textContent = cname + "님";
     document.getElementById("uCphone").textContent = cphone;
     document.getElementById("uCallBtn").href = "tel:" + cphone.replace(/[^0-9]/g, "");
