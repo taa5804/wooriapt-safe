@@ -1042,10 +1042,7 @@ async function aptHandleApartmentPage(req, res) {
       const aptDetailUrl =
         "/apt-search/" +
         [canonicalRegion, city, dong, name, type].map(encodeURIComponent).join("/");
-      const applyUrl =
-        "/request?type=" + encodeURIComponent(type) +
-        "&dong=" + encodeURIComponent(dong) +
-        "&apt=" + encodeURIComponent(name);
+      const applyUrl = "/";
 
       return (
         '<div class="m-apt-card">' +
@@ -1730,9 +1727,7 @@ p {
       <a href="${brokerSearchUrl}" class="type-pill broker-link">🤝 ${aptHtml(place)} 공인중개사 목록 보기</a>
     </div>
 
-    <a class="cta" href="/request?type=${encodeURIComponent(type)}&dong=${encodeURIComponent(place)}${apartment ? "&apt=" + encodeURIComponent(apartment) : ""}">
-      ✍️ ${aptHtml(subject)} 희망조건 등록하고 수수료 50% 절약하기 ›
-    </a>
+    <a class="cta" href="/">🏠 ${aptHtml(subject)} — 우리아파트 안심거래 메인에서 복비 50% 반값 확인하기 ›</a>
   </section>
 
   ${
@@ -2321,7 +2316,7 @@ p {
       }
 
       var reqTypeParam = mCurType === 'rent' ? 'monthly' : mCurType;
-      var mApplyUrl = '/request?type=' + encodeURIComponent(reqTypeParam) + '&dong=' + encodeURIComponent(dong) + '&apt=' + encodeURIComponent(name);
+      var mApplyUrl = '/';
       return '<div class="m-apt-card">' +
         '<div class="m-apt-name"><span>[' + dong + '] ' + name + '</span><span class="m-apt-floor">' + specTxt + '</span></div>' +
         '<div class="m-price-row"><span class="m-price-badge ' + badgeCls + '">' + pTxt + '</span><span class="m-price-date">국토부 실거래 기준</span></div>' +
@@ -2427,7 +2422,7 @@ p {
     });
   }
 </script>
-</body>
+<div style="position:fixed;left:0;right:0;bottom:0;z-index:9999;background:rgba(15,23,42,0.96);padding:10px 14px;border-top:2px solid #0284c7;display:flex;justify-content:center;"><a href="/" style="display:block;width:100%;max-width:540px;text-align:center;background:#0284c7;color:#fff;font-weight:900;font-size:15px;padding:12px 16px;border-radius:10px;text-decoration:none;box-shadow:0 4px 12px rgba(2,132,199,0.35);">🏠 우리아파트 안심거래 메인 바로가기 (복비 50% 반값 안내) ▶</a></div></body>
 </html>`);
   } catch (error) {
     console.error("APT PAGE ERROR:", error);
@@ -2754,7 +2749,7 @@ p { line-height: 1.7; color: #334155; font-size: 14.5px; margin: 8px 0; }
 </section>
 
 </main>
-</body>
+<div style="position:fixed;left:0;right:0;bottom:0;z-index:9999;background:rgba(15,23,42,0.96);padding:10px 14px;border-top:2px solid #0284c7;display:flex;justify-content:center;"><a href="/" style="display:block;width:100%;max-width:540px;text-align:center;background:#0284c7;color:#fff;font-weight:900;font-size:15px;padding:12px 16px;border-radius:10px;text-decoration:none;box-shadow:0 4px 12px rgba(2,132,199,0.35);">🏠 우리아파트 안심거래 메인 바로가기 (복비 50% 반값 안내) ▶</a></div></body>
 </html>`);
   } catch (error) {
     console.error("BROKER PAGE ERROR:", error);
@@ -3061,7 +3056,7 @@ ul { padding-left: 20px; margin: 8px 0; }
   </div>
 </section>
 </main>
-</body>
+<div style="position:fixed;left:0;right:0;bottom:0;z-index:9999;background:rgba(15,23,42,0.96);padding:10px 14px;border-top:2px solid #0284c7;display:flex;justify-content:center;"><a href="/" style="display:block;width:100%;max-width:540px;text-align:center;background:#0284c7;color:#fff;font-weight:900;font-size:15px;padding:12px 16px;border-radius:10px;text-decoration:none;box-shadow:0 4px 12px rgba(2,132,199,0.35);">🏠 우리아파트 안심거래 메인 바로가기 (복비 50% 반값 안내) ▶</a></div></body>
 </html>`);
   } catch (error) {
     console.error("STORE PAGE ERROR:", error);
