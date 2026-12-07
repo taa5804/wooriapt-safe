@@ -854,8 +854,8 @@ async function aptHandleApartmentPage(req, res) {
     // 한 페이지에서 매매·전세·월세를 모두 다루므로 제목에 세 가지를 함께 표기
     const subject = [location, apartment || "아파트", "매매·전세·월세"].filter(Boolean).join(" ");
     const pageTitle = apartment
-      ? `${apartment} 복비 50% 반값·급매 매칭 | 우리아파트`
-      : `${place || city} 아파트 복비 50% 반값·급매 비교 | 우리아파트`;
+      ? `[2026] ${apartment} 복비 50% 반값 계산기 · 매매/전세 | 우리아파트 안심거래`
+      : `[2026] ${place || city} 아파트 복비 50% 반값 계산기 · 매매/전세 | 우리아파트 안심거래`;
 
     // 매매·전세·월세 3개 주소의 표준(canonical) 주소를 sale 하나로 통일 (중복 색인 방지)
     const canonical =
@@ -893,6 +893,42 @@ async function aptHandleApartmentPage(req, res) {
     const scaleCategory = hhCountNum >= 1000
       ? "대단지 프리미엄 공동주택"
       : (hhCountNum >= 500 ? "중대형 주거 선호 단지" : (hhCountNum >= 200 ? "실거주 중심 알짜 단지" : "실속형 공동주택 단지"));
+
+    const ageStageLabel = ageYears === null
+      ? "국토부 등록 단지 맞춤 점검"
+      : (ageYears >= 20
+        ? `입주 ${ageYears}년차 구축 단지 (누수·배관·하자담보 특약 필수)`
+        : (ageYears >= 10
+          ? `입주 ${ageYears}년차 준구축 단지 (결로·보일러·장기수선충당금 정산)`
+          : `입주 ${ageYears}년차 신축·준신축 단지 (근저당 말소·보증보험 한도 확인)`));
+
+    const ageCheckPoints = ageYears !== null && ageYears >= 20
+      ? [
+          "구축(20년 이상) 필수 특약: 잔금 후 6개월 이내 중대 누수·배관·샷시 하자 발생 시 매도인 책임 수선 조항 명시",
+          "장기수선충당금 및 관리비 예치금 정산: 잔금 당일 관리사무소 정산서 발급 후 소유자/임차인 정산 확인",
+          "재건축·리모델링 추진 여부 및 노후 배관 교체 이력 확인 후 매매가 협상 반영"
+        ]
+      : (ageYears !== null && ageYears >= 10
+        ? [
+            "준구축(10~19년차) 점검: 발코니 결로·보일러 연식·승강기 교체 장기수선계획 확인",
+            "전세 계약 시 전세보증금반환보증(HUG·HF·SGI) 가입 가능 여부 및 선순위 근저당 확인",
+            "잔금일 관리비·선수관리비 및 장기수선충당금 당일 정산 영수증 확보"
+          ]
+        : [
+            "신축·준신축(10년 미만) 필수 특약: 잔금과 동시에 기존 근저당권·신탁등기 전액 말소 조건 명시",
+            "전입신고 및 확정일자 익일 0시 효력 발생 전까지 임대인의 추가 담보권 설정 금지 특약 삽입",
+            "입주자 사전점검 및 잔여 하자보수 이행 일정·커뮤니티 시설 이용 조건 확인"
+          ]);
+
+    const scaleTipText = hhCountNum >= 1000
+      ? `총 ${hhCountNum.toLocaleString("ko-KR")}세대 대단지는 거래량이 풍부해 동일 평형 직전 실거래가 대비 급매 편차를 비교하기 유리하며, 집주인 직거래 우선 매칭 시 양쪽 복비 50% 절감 효과가 극대화됩니다.`
+      : (hhCountNum >= 300
+        ? `총 ${hhCountNum.toLocaleString("ko-KR")}세대 중규모 단지는 동·층·향에 따른 가격 편차가 커서 호수별 실거래 확인과 비대면 권리분석 후 50% 반값 단독중개로 안전하게 계약하는 것이 유리합니다.`
+        : `실속형 소규모 단지는 매물 희소성이 높아 급매 발생 시 빠른 의사결정이 중요하며, 등기부 권리분석과 국토부 전자계약을 통해 복비 50% 절감 혜택을 안전하게 챙길 수 있습니다.`);
+
+    const specialClauseText = ageYears !== null && ageYears >= 20
+      ? `[${apartment || place} 필수 안전 특약] 1. 잔금 지급 전까지 등기부상 근저당 등 권리변동이 없을 것을 조건으로 하며, 위반 시 계약 무효 및 계약금 배액 배상한다. 2. 잔금일로부터 6개월 이내 주요 누수·배관 하자 발견 시 매도인이 수선 책임을 진다. 3. 전세보증보험 가입 불가(임대인 귀책) 시 계약을 무효로 하고 계약금을 즉시 반환한다.`
+      : `[${apartment || place} 필수 안전 특약] 1. 잔금 지급과 동시에 기존 근저당권 전액 말소를 조건으로 하며, 임차인의 전입신고·확정일자 익일까지 추가 담보권을 설정하지 않는다. 2. 임대인의 국세·지방세 체납 없음 및 전세보증보험 가입 가능을 조건으로 하며, 임대인 귀책으로 불가 시 계약금을 전액 반환한다.`;
 
     const description = apartment
       ? `6억 매매 시 법정복비 240만→120만 원 반값 절약! ${apartment}(${place}) 최신 실거래·급매 확인 및 복비 50% 안심 매칭 (${primaryHouseholds ? primaryHouseholds + "세대" : "국토부 등록"}${builtYear ? "·" + builtYear + "년 준공" : ""}).`
@@ -1139,7 +1175,7 @@ async function aptHandleApartmentPage(req, res) {
       },
       {
         q: `${faqTargetName} ${trade} 계약 시 거래비용 최대 50% 절감은 어떻게 적용되나요?`,
-        a: `우리아파트 안심거래(아파트 안심딜) 플랫폼에 ${faqTargetName} ${trade} 희망 예산과 입주 조건을 무료로 등록하시면, ${city} ${place} 관할 검증된 파트너 공인중개사가 조건에 맞는 매물을 1:1 역제안합니다. 매수자·임차인은 파트너 공인중개사와의 협의 요율을 통해 거래비용을 최대 50%까지 합법적으로 절감할 수 있습니다.`
+        a: `우리아파트 안심거래 플랫폼에 ${faqTargetName} ${trade} 희망 예산과 입주 조건을 무료로 등록하시면, ${city} ${place} 관할 검증된 파트너 공인중개사가 조건에 맞는 매물을 1:1 역제안합니다. 매수자·임차인은 파트너 공인중개사와의 협의 요율을 통해 거래비용을 최대 50%까지 합법적으로 절감할 수 있습니다.`
       },
       {
         q: `${place} 아파트 ${trade} 거래 시 전세사기·깡통전세 및 허위매물 예방 시스템은 무엇인가요?`,
@@ -1729,6 +1765,100 @@ p {
 
     <a class="cta" href="/">🏠 ${aptHtml(subject)} — 우리아파트 안심거래 메인에서 복비 50% 반값 확인하기 ›</a>
   </section>
+
+  <!-- 1-2. 단지별 복비 50% · 취득세 1초 계산기 & 맞춤 안전 체크포인트 -->
+  <section class="card" id="aptFeeCalcCard" style="border:2px solid #bfdbfe;background:linear-gradient(180deg,#ffffff 0%,#f8fbff 100%);">
+    <h2 style="margin-top:0;">🧮 ${aptHtml(apartment || place)} 복비 50% · 취득세 1초 계산기</h2>
+    <p style="font-size:13px;color:#475569;margin-bottom:12px;">거래 유형과 금액을 입력하면 <strong>법정 상한 복비 vs 우리아파트 50% 반값 절감액</strong>이 즉시 계산됩니다.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px;">
+      <div>
+        <label for="wTradeType" style="display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:4px;">거래 유형</label>
+        <select id="wTradeType" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;font-weight:700;background:#fff;">
+          <option value="sale" ${type === "sale" ? "selected" : ""}>매매</option>
+          <option value="jeonse" ${type !== "sale" ? "selected" : ""}>전세 (임대차)</option>
+        </select>
+      </div>
+      <div>
+        <label for="wPriceEok" style="display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:4px;">거래금액 (억 원)</label>
+        <input id="wPriceEok" type="number" value="6" min="0.5" max="100" step="0.5" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;font-weight:800;box-sizing:border-box;">
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;background:#eff6ff;padding:12px;border-radius:12px;text-align:center;">
+      <div><div style="font-size:11px;color:#64748b;font-weight:700;">일반 법정 상한</div><strong id="wFeeMax" style="font-size:16px;color:#0f172a;">240만 원</strong></div>
+      <div><div style="font-size:11px;color:#1d4ed8;font-weight:700;">안심거래 50% 반값</div><strong id="wFeeHalf" style="font-size:16px;color:#1d4ed8;">120만 원</strong></div>
+      <div><div style="font-size:11px;color:#dc2626;font-weight:700;">즉시 아끼는 돈</div><strong id="wFeeSave" style="font-size:16px;color:#dc2626;">-120만 원</strong></div>
+      <div id="wTaxBox"><div style="font-size:11px;color:#475569;font-weight:700;">예상 취득세(1주택)</div><strong id="wAcqTax" style="font-size:16px;color:#334155;">660만 원</strong></div>
+    </div>
+
+    <div style="margin-top:16px;padding:14px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
+      <div style="font-size:14px;font-weight:900;color:#0f172a;margin-bottom:6px;">📌 ${aptHtml(ageStageLabel)}</div>
+      <p style="font-size:13px;color:#334155;margin:0 0 8px 0;line-height:1.6;">${aptHtml(scaleTipText)}</p>
+      <ul style="margin:0 0 12px 18px;padding:0;font-size:13px;color:#1e293b;line-height:1.65;">
+        ${ageCheckPoints.map(pt => `<li>${aptHtml(pt)}</li>`).join("")}
+      </ul>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <button type="button" id="wCopyClauseBtn" style="padding:10px 14px;border:none;border-radius:10px;background:#1e3a8a;color:#fff;font-size:13px;font-weight:800;cursor:pointer;">📋 ${aptHtml(apartment || place)} 필수 안전 특약 1초 복사</button>
+        <span id="wCopyMsg" style="font-size:12px;font-weight:700;color:#16a34a;"></span>
+      </div>
+      <textarea id="wClauseSource" style="position:absolute;left:-9999px;" readonly>${aptHtml(specialClauseText)}</textarea>
+    </div>
+  </section>
+  <script>
+  (function(){
+    function calcResFee(t, eok){
+      var won = Math.max(0, Number(eok) || 0) * 100000000;
+      var rate = 0.004, cap = Infinity;
+      if (t === "sale") {
+        if (won < 50000000) { rate = 0.006; cap = 250000; }
+        else if (won < 200000000) { rate = 0.005; cap = 800000; }
+        else if (won < 900000000) { rate = 0.004; }
+        else if (won < 1200000000) { rate = 0.005; }
+        else if (won < 1500000000) { rate = 0.006; }
+        else { rate = 0.007; }
+      } else {
+        if (won < 50000000) { rate = 0.005; cap = 200000; }
+        else if (won < 100000000) { rate = 0.004; cap = 300000; }
+        else if (won < 600000000) { rate = 0.003; }
+        else if (won < 1200000000) { rate = 0.004; }
+        else if (won < 1500000000) { rate = 0.005; }
+        else { rate = 0.006; }
+      }
+      var maxFee = Math.min(Math.round(won * rate), cap);
+      var taxRate = won <= 600000000 ? 0.011 : (won <= 900000000 ? ((won/100000000*2/3 - 3)/100)*1.1 : 0.033);
+      var tax = t === "sale" ? Math.round(won * Math.max(0.011, taxRate)) : 0;
+      return { maxFee: maxFee, halfFee: Math.round(maxFee / 2), tax: tax };
+    }
+    function fmtMan(won){
+      var m = Math.round(won / 10000);
+      return m.toLocaleString("ko-KR") + "만 원";
+    }
+    function update(){
+      var t = document.getElementById("wTradeType").value;
+      var eok = parseFloat(document.getElementById("wPriceEok").value) || 0;
+      var r = calcResFee(t, eok);
+      document.getElementById("wFeeMax").textContent = fmtMan(r.maxFee);
+      document.getElementById("wFeeHalf").textContent = fmtMan(r.halfFee);
+      document.getElementById("wFeeSave").textContent = "-" + fmtMan(r.maxFee - r.halfFee);
+      document.getElementById("wAcqTax").textContent = t === "sale" ? fmtMan(r.tax) : "전세 해당없음";
+    }
+    var s1 = document.getElementById("wTradeType"), s2 = document.getElementById("wPriceEok");
+    if (s1 && s2) { s1.addEventListener("change", update); s2.addEventListener("input", update); update(); }
+    var btn = document.getElementById("wCopyClauseBtn");
+    if (btn) {
+      btn.addEventListener("click", function(){
+        var txt = document.getElementById("wClauseSource").value;
+        var msg = document.getElementById("wCopyMsg");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(function(){ msg.textContent = "✅ 복사 완료! 계약서 특약에 붙여넣으세요."; });
+        } else {
+          var el = document.getElementById("wClauseSource");
+          el.select(); document.execCommand("copy");
+          msg.textContent = "✅ 복사 완료!";
+        }
+      });
+    }
+  })();
+  </script>
 
   ${
     apartment && detailsTableHtml
