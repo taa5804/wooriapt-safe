@@ -1196,7 +1196,7 @@ async function aptHandleApartmentPage(req, res) {
 <meta property="og:title" content="${aptHtml(pageTitle)}">
 <meta property="og:description" content="${aptHtml(description)}">
 <meta property="og:url" content="${aptHtml(canonical)}">
-<meta property="og:image" content="${SITE_ORIGIN}/apt-hero.png">
+<meta property="og:image" content="https://www.wooriapt.app/og-thumbnail.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#1165d7">
 <script type="application/ld+json">${JSON.stringify(jsonLdArray)}</script>
@@ -2609,7 +2609,7 @@ async function handleBrokerPage(req, res) {
 <meta property="og:title" content="${html(title)}">
 <meta property="og:description" content="${html(description)}">
 <meta property="og:url" content="${html(canonical)}">
-<meta property="og:image" content="${SITE_ORIGIN}/broker-landing.png">
+<meta property="og:image" content="https://www.wooriapt.app/og-thumbnail.png">
 <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
 <style>
 * { box-sizing: border-box; }
