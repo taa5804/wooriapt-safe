@@ -1000,7 +1000,7 @@
                 '<span class="text-[10px] text-slate-400 font-normal">(' + item.unit + ')</span>' +
               '</div>' +
               '<div class="text-[11px] text-slate-500 font-medium mt-0.5">' +
-                '1주일 전 ' + item.prev + ' ➔ <strong class="text-slate-900 font-bold">' + item.curr + '</strong>' +
+                (item.prevLabel || '이전 시세') + ' ' + item.prev + ' ➔ <strong class="text-slate-900 font-bold">' + item.curr + '</strong>' +
               '</div>' +
               '<div class="text-[10px] text-emerald-700 font-bold mt-0.5">' +
                 '💡 ' + item.tip +
@@ -1008,9 +1008,7 @@
             '</div>' +
           '</div>' +
           '<div class="text-right shrink-0">' +
-            '<span class="inline-block px-2.5 py-1 rounded-xl bg-red-50 text-red-600 font-black text-xs sm:text-sm">' +
-              '📉 ' + item.rate + '%' +
-            '</span>' +
+            (item.rate < 0 ? '<span class="inline-block px-2.5 py-1 rounded-xl bg-red-50 text-red-600 font-black text-xs sm:text-sm">📉 ' + item.rate + '%</span>' : (item.rate > 0 ? '<span class="inline-block px-2.5 py-1 rounded-xl bg-blue-50 text-blue-600 font-black text-xs sm:text-sm">📈 +' + item.rate + '%</span>' : '<span class="inline-block px-2.5 py-1 rounded-xl bg-slate-100 text-slate-600 font-black text-xs sm:text-sm">➖ 0%</span>')) +
           '</div>';
         container.appendChild(card);
       });
