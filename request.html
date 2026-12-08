@@ -739,6 +739,15 @@ input:disabled{
     id="requestForm"
     novalidate
   >
+    <div id="sellTypeBar" class="section condition-box hidden" style="border-color:#10b981; background:#ecfdf5;">
+      <div class="label" style="color:#065f46; margin-bottom:10px;">내놓으실 거래유형 선택 <span class="req">*</span></div>
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px;">
+        <a href="/request?mode=sell&type=sale" id="sellTabSale" style="display:block; text-align:center; padding:11px 6px; border-radius:10px; font-size:14px; font-weight:800; border:1.5px solid #a7f3d0; background:#fff; color:#065f46; text-decoration:none;">매매 (매도)</a>
+        <a href="/request?mode=sell&type=jeonse" id="sellTabJeonse" style="display:block; text-align:center; padding:11px 6px; border-radius:10px; font-size:14px; font-weight:800; border:1.5px solid #a7f3d0; background:#fff; color:#065f46; text-decoration:none;">전세 (임대)</a>
+        <a href="/request?mode=sell&type=monthly" id="sellTabMonthly" style="display:block; text-align:center; padding:11px 6px; border-radius:10px; font-size:14px; font-weight:800; border:1.5px solid #a7f3d0; background:#fff; color:#065f46; text-decoration:none;">월세 (임대)</a>
+      </div>
+      <div class="help" style="color:#047857; margin-top:8px;">등록비 0원 · 거래 성사 시에만 법정 복비 50% 후불 · 연락처 외부 비공개</div>
+    </div>
 
 
     <!-- 휴대전화 본인확인 -->
@@ -1475,6 +1484,37 @@ current.flowIntro;
 
 $("#flowNote").textContent =
 current.flowNote;
+
+const isSellMode = (params.get("mode") || "").toLowerCase() === "sell";
+if (isSellMode) {
+  const sellTypeLabel = type === "jeonse" ? "전세 임대" : (type === "monthly" ? "월세 임대" : "아파트 매도");
+  document.title = "내 집 내놓기 (매물 등록) | 우리아파트 안심거래";
+  $("#pageTitle").textContent = "내 집 내놓기 (" + sellTypeLabel + " 매물 등록)";
+  const heroP = document.querySelector(".hero p");
+  if (heroP) heroP.textContent = "집주인 직접 매물 등록 · 등록비 0원, 거래 성사 시에만 법정 복비 50% 후불로 안심 매칭해 드립니다.";
+  $("#pageStep").textContent = "매물 등록 · 집주인 직접 (" + sellTypeLabel + ")";
+  $("#pageStep").style.background = "#ecfdf5";
+  $("#pageStep").style.color = "#047857";
+  $("#submitBtn").textContent = "매물 등록하기 (복비 50% 후불)";
+  $("#submitBtn").style.background = "linear-gradient(135deg,#047857,#10b981)";
+  $("#agreeText").textContent = "등록한 매물 조건으로 매수·임차 고객 매칭 및 50% 반값 안심중개 진행에 동의합니다. 매칭 확정 전에는 연락처를 외부에 공개하지 않습니다.";
+  $("#moveLabel").innerHTML = "인도·입주 가능일 <span class=\"req\">*</span>";
+  const bar = $("#sellTypeBar");
+  if (bar) bar.classList.remove("hidden");
+  const activeTabId = type === "jeonse" ? "#sellTabJeonse" : (type === "monthly" ? "#sellTabMonthly" : "#sellTabSale");
+  const activeTab = $(activeTabId);
+  if (activeTab) {
+    activeTab.style.background = "#059669";
+    activeTab.style.color = "#ffffff";
+    activeTab.style.borderColor = "#059669";
+  }
+  const aptInput = $("#apt");
+  if (aptInput) aptInput.placeholder = "예: 수완지구 현진에버빌 101동 (단지명 입력)";
+  const memoInput = $("#memo");
+  if (memoInput) memoInput.placeholder = "예: 남향, 로얄층, 올수리, 세입자 유무, 빠른 거래 가능 등";
+  const flowGuide = document.querySelector(".flow-guide");
+  if (flowGuide) flowGuide.style.display = "none";
+}
 
 
 /* =========================================
@@ -2451,6 +2491,9 @@ async function savePropertyRequest(
 
     moveFlexible:
     $("#moveFlexible").checked,
+
+    listingMode:
+    (new URLSearchParams(location.search).get("mode") || "").toLowerCase() === "sell" ? "sell" : "buy",
 
     memo:
     $("#memo").value.trim()
