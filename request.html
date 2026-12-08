@@ -2447,7 +2447,7 @@ async function savePropertyRequest(
     : null,
 
     moveDate:
-    $("#moveDate").value,
+    $("#moveDate").value || ($("#moveFlexible").checked ? new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10) : ""),
 
     moveFlexible:
     $("#moveFlexible").checked,
@@ -2679,13 +2679,14 @@ $("#requestForm").addEventListener("submit", function(e){
     /* 날짜 */
 
     if(
-      !$("#moveDate").value
+      !$("#moveDate").value &&
+      !$("#moveFlexible").checked
     ){
 
       return message(
         "error",
         current.move +
-        "을 선택해 주세요."
+        "을 선택하거나 ‘날짜 협의 가능’을 체크해 주세요."
       );
 
     }
@@ -2712,10 +2713,10 @@ $("#requestForm").addEventListener("submit", function(e){
       const uNameEl = document.getElementById("userName");
       const mPhoneEl = document.getElementById("modalPhone");
       if (uPhoneEl && mPhoneEl && uPhoneEl.value) {
-        mPhoneEl.value = uPhoneEl.value;
+        mPhoneEl.value = cleanPhone(uPhoneEl.value);
       }
 
-      openAuthModal();
+      openAuthModal(true);
 
   }
 );
@@ -2747,13 +2748,28 @@ loadSido()
    [개선] 등록 버튼 클릭 시 조건 검증 ➔ 본인인증 모달 팝업 오픈
 ========================================= */
 
-window.openAuthModal = function() {
+let modalLastAutoSentPhone = "";
+
+window.openAuthModal = function(autoSend) {
   const modal = document.getElementById("authModal");
   if (modal) {
     modal.style.display = "flex";
     const phoneInput = document.getElementById("modalPhone");
-    if (phoneInput && !phoneInput.value) {
+    const phoneVal = phoneInput ? cleanPhone(phoneInput.value) : "";
+    if (phoneInput && !phoneVal) {
       phoneInput.focus();
+    } else if (
+      autoSend &&
+      !modalPhoneVerified &&
+      phoneVal.length >= 10 &&
+      phoneVal.startsWith("010") &&
+      modalLastAutoSentPhone !== phoneVal
+    ) {
+      modalLastAutoSentPhone = phoneVal;
+      const sendBtn = document.getElementById("modalSendCodeBtn");
+      if (sendBtn && !sendBtn.disabled) {
+        sendBtn.click();
+      }
     }
   }
 };
