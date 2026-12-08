@@ -87,10 +87,17 @@ export default async function handler(req, res) {
       body.moveFlexible === true;
 
 
-    const memo =
+    const isSellMode =
+      body.listingMode === "sell";
+
+    const rawMemo =
       String(
         body.memo || ""
       ).trim();
+
+    const memo = isSellMode
+      ? (rawMemo.startsWith("[매물등록") ? rawMemo : ("[매물등록-직접접수] " + rawMemo).trim())
+      : rawMemo;
 
 
     if (
@@ -588,28 +595,43 @@ export default async function handler(req, res) {
           ? `${phone.slice(0, 3)}-${phone.slice(3, 7)}-${phone.slice(7)}`
           : phone;
 
-      const adminMsg = [
-        `[우리아파트/안심딜 신규 신청 알림]`,
-        `새로운 매수·임차 신청이 접수되었습니다!`,
-        ``,
-        `• 요청번호: #${requestNumber}`,
-        `• 거래유형: ${typeLabel} (${priceLabel})`,
-        `• 희망지역: ${sido} ${sigungu} ${dong}`,
-        `• 단지/상가: ${apartment || "지역 전체"} (${size})`,
-        `• 고객연락처: ${formattedPhone}`,
-        `• 입주희망일: ${moveDate}${moveFlexible ? " (조율가능)" : ""}`,
-        memo ? `• 요청메모: ${memo}` : ``
-      ].filter(Boolean).join("\n");
+      const adminMsg = isSellMode
+        ? [
+            `[우리아파트/안심딜 신규 매물 등록 알림]`,
+            `소유자·임대인 직접 매물 등록이 접수되었습니다.`,
+            ``,
+            `• 등록번호: #${requestNumber}`,
+            `• 거래유형: ${typeLabel} (${priceLabel})`,
+            `• 매물지역: ${sido} ${sigungu} ${dong}`,
+            `• 단지/상가: ${apartment || "미입력"} (${size})`,
+            `• 소유자연락처: ${formattedPhone}`,
+            `• 인도가능일: ${moveDate}${moveFlexible ? " (조율가능)" : ""}`,
+            memo ? `• 매물메모: ${memo}` : ``
+          ].filter(Boolean).join("\n")
+        : [
+            `[우리아파트/안심딜 신규 신청 알림]`,
+            `새로운 매수·임차 신청이 접수되었습니다!`,
+            ``,
+            `• 요청번호: #${requestNumber}`,
+            `• 거래유형: ${typeLabel} (${priceLabel})`,
+            `• 희망지역: ${sido} ${sigungu} ${dong}`,
+            `• 단지/상가: ${apartment || "지역 전체"} (${size})`,
+            `• 고객연락처: ${formattedPhone}`,
+            `• 입주희망일: ${moveDate}${moveFlexible ? " (조율가능)" : ""}`,
+            memo ? `• 요청메모: ${memo}` : ``
+          ].filter(Boolean).join("\n");
 
       try {
-        // 대표님(010-2286-4150) 실시간 신규 신청 알림 발송 (중개사 발송은 PC 네이버 자동 크롤러가 010 전용 실시간 수집 후 처리)
+        // 대표님(010-2286-4150) 실시간 신규 신청/매물등록 알림 발송
         await fetch("https://www.wooriapt.app/api/send-sms", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             phone: "01022864150",
             type: "LMS",
-            subject: `[신규 매수·임차 신청 #${requestNumber}]`,
+            subject: isSellMode
+              ? `[신규 매물등록(직접) #${requestNumber}]`
+              : `[신규 매수·임차 신청 #${requestNumber}]`,
             content: adminMsg
           })
         });
