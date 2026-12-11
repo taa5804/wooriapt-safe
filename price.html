@@ -92,6 +92,10 @@
       </a>
 
       <div class="flex items-center gap-1.5">
+        <button type="button" onclick="if (history.length > 1) { history.back(); } else { location.href = '/'; }" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-black border border-slate-300 transition flex items-center gap-1 whitespace-nowrap">
+          <span>←</span>
+          <span>뒤로가기</span>
+        </button>
         <button id="pwaInstallHeaderBtn" onclick="installAppDirectly()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-sm transition flex items-center gap-1">
           <span>📲</span>
           <span>앱 설치</span>
