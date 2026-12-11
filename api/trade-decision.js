@@ -41,6 +41,33 @@ export default async function handler(req, res) {
   const clean = (v) => String(v || "").trim();
   const normalizePhone = (v) => String(v || "").replace(/\D/g, "");
 
+  function parseRoomChat(desc) {
+    const text = String(desc || "");
+    const m = text.match(/\[ROOM_CHAT:([A-Za-z0-9+/=_-]+)\]/);
+    if (!m) return [];
+    try {
+      const jsonStr = Buffer.from(m[1], "base64").toString("utf8");
+      const arr = JSON.parse(jsonStr);
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function parseSellerPhone(desc) {
+    const text = String(desc || "");
+    const m = text.match(/\[SELLER_PHONE:(01[0-9]{8,9})\]/);
+    return m ? m[1] : "";
+  }
+
+  function stripAllTags(desc) {
+    return String(desc || "")
+      .replace(/\n?\[TRADE_ROOM_CODE:[^\]]+\]/g, "")
+      .replace(/\n?\[ROOM_CHAT:[^\]]+\]/g, "")
+      .replace(/\n?\[SELLER_PHONE:[^\]]+\]/g, "")
+      .trim();
+  }
+
   // Helper to parse [TRADE_ROOM_CODE:1234|TX:TR12345678|TYPE:monthly|PAID:Y] tag from description
   function parseTradeMeta(desc) {
     const text = String(desc || "");
@@ -51,7 +78,7 @@ export default async function handler(req, res) {
       transactionNumber: match[2],
       tradeType: match[3] || "sale",
       feePaid: match[4] === "Y",
-      cleanDescription: text.replace(/\n?\[TRADE_ROOM_CODE:[^\]]+\]/g, "").trim()
+      cleanDescription: stripAllTags(text)
     };
   }
 
@@ -155,7 +182,11 @@ export default async function handler(req, res) {
               status: "거래 진행 중",
               buyerConfirmed: true,
               sellerConfirmed: false,
-              brokerConfirmed: true
+              brokerConfirmed: true,
+              messages: [],
+              hasBuyerPhone: false,
+              hasSellerPhone: false,
+              hasBrokerPhone: true
             }
           });
         }
@@ -197,6 +228,20 @@ export default async function handler(req, res) {
           }
         }
 
+        let buyerPhoneExists = false;
+        if (row.request_number) {
+          const reqPhoneUrl = `${SUPABASE_URL}/rest/v1/property_requests?request_number=eq.${encodeURIComponent(row.request_number)}&select=phone&limit=1`;
+          const rpRes = await fetch(reqPhoneUrl, { method: "GET", headers }).catch(() => null);
+          if (rpRes && rpRes.ok) {
+            const rpRows = await rpRes.json().catch(() => []);
+            if (Array.isArray(rpRows) && rpRows.length > 0 && /^01[016789][0-9]{7,8}$/.test(normalizePhone(rpRows[0].phone))) {
+              buyerPhoneExists = true;
+            }
+          }
+        }
+        const roomMessages = parseRoomChat(row.description);
+        const sellerPhoneSaved = parseSellerPhone(row.description);
+
         return res.status(200).json({
           ok: true,
           trade: {
@@ -218,6 +263,10 @@ export default async function handler(req, res) {
             brokerOffice: row.office_name,
             brokerPhone: row.office_phone,
             status: "거래 진행 중",
+            messages: roomMessages,
+            hasBuyerPhone: buyerPhoneExists,
+            hasSellerPhone: !!sellerPhoneSaved,
+            hasBrokerPhone: /^01[016789][0-9]{7,8}$/.test(cleanBrokerPhone),
             createdAt: row.created_at || new Date().toISOString()
           }
         });
@@ -321,7 +370,161 @@ export default async function handler(req, res) {
     if (req.method === "POST") {
       const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
 
-            if (body.action === "admin_update_request") {
+            if (body.action === "room_message") {
+        const roomCode = clean(body.code).replace(/\D/g, "").slice(0, 4);
+        const role = clean(body.role);
+        const target = clean(body.target) || (role === "broker" ? "all" : "broker");
+        const msgText = clean(body.text).slice(0, 500);
+        const inputSellerPhone = normalizePhone(body.sellerPhone);
+
+        if (roomCode.length !== 4 || !msgText) {
+          return res.status(400).json({ ok: false, message: "거래방 코드와 전달할 내용을 입력해 주세요." });
+        }
+
+        const roleLabelMap = {
+          buyer: "매수·임차인",
+          seller: "매도·임대인",
+          broker: "담당 공인중개사"
+        };
+        const targetLabelMap = {
+          broker: "담당 공인중개사",
+          buyer: "매수·임차인",
+          seller: "매도·임대인",
+          all: "매수·매도인 전체"
+        };
+        const newMsg = {
+          id: Date.now(),
+          role: roleLabelMap[role] ? role : "buyer",
+          senderLabel: roleLabelMap[role] || "거래 당사자",
+          target: targetLabelMap[target] ? target : "broker",
+          targetLabel: targetLabelMap[target] || "담당 공인중개사",
+          text: msgText,
+          createdAt: new Date().toISOString()
+        };
+
+        if (roomCode === "5804") {
+          return res.status(200).json({
+            ok: true,
+            testMode: true,
+            message: newMsg,
+            smsSent: 0
+          });
+        }
+
+        const propUrl =
+          `${SUPABASE_URL}/rest/v1/property_proposals` +
+          `?description=ilike.*${encodeURIComponent(`[TRADE_ROOM_CODE:${roomCode}|`)}*` +
+          `&select=id,request_number,apartment,description,office_name,office_phone` +
+          `&order=id.desc&limit=1`;
+        const propRes = await fetch(propUrl, { method: "GET", headers });
+        const propRows = await propRes.json().catch(() => []);
+        if (!propRes.ok || !Array.isArray(propRows) || propRows.length === 0) {
+          return res.status(404).json({ ok: false, message: "해당 거래방 정보를 찾을 수 없습니다." });
+        }
+
+        const row = propRows[0];
+        const prevMsgs = parseRoomChat(row.description);
+        const nextMsgs = prevMsgs.concat([newMsg]).slice(-25);
+        const encodedChat = Buffer.from(JSON.stringify(nextMsgs), "utf8").toString("base64");
+
+        let nextDesc = String(row.description || "")
+          .replace(/\n?\[ROOM_CHAT:[^\]]+\]/g, "")
+          .trim();
+
+        let sellerPhone = parseSellerPhone(row.description);
+        if (/^01[016789][0-9]{7,8}$/.test(inputSellerPhone)) {
+          sellerPhone = inputSellerPhone;
+          nextDesc = nextDesc.replace(/\n?\[SELLER_PHONE:[^\]]+\]/g, "").trim();
+          nextDesc += `\n[SELLER_PHONE:${sellerPhone}]`;
+        }
+        nextDesc += `\n[ROOM_CHAT:${encodedChat}]`;
+
+        const patchRes = await fetch(`${SUPABASE_URL}/rest/v1/property_proposals?id=eq.${row.id}`, {
+          method: "PATCH",
+          headers,
+          body: JSON.stringify({ description: nextDesc })
+        });
+        if (!patchRes.ok) {
+          return res.status(500).json({ ok: false, message: "조율 메시지 저장에 실패했습니다." });
+        }
+
+        // SMS 알림 대상 결정 (010 휴대폰 전용)
+        const isAnsim = hostStr.includes("ansimdeal") || clean(body.service) === "ansimdeal";
+        const svcName = isAnsim ? "안심딜" : "우리아파트 안심거래";
+        const domainBase = isAnsim ? "https://www.ansimdeal.com" : "https://www.wooriapt.app";
+        const roomLink = `${domainBase}/transaction-room.html?code=${roomCode}`;
+
+        const recipients = [];
+        const brokerMobile = normalizePhone(row.office_phone);
+
+        if (newMsg.role === "broker") {
+          if (target === "buyer" || target === "all") {
+            if (row.request_number) {
+              const rRes = await fetch(`${SUPABASE_URL}/rest/v1/property_requests?request_number=eq.${encodeURIComponent(row.request_number)}&select=phone&limit=1`, { method: "GET", headers }).catch(() => null);
+              if (rRes && rRes.ok) {
+                const rRows = await rRes.json().catch(() => []);
+                if (Array.isArray(rRows) && rRows.length > 0) {
+                  const bp = normalizePhone(rRows[0].phone);
+                  if (/^01[016789][0-9]{7,8}$/.test(bp)) recipients.push({ label: "매수·임차인", phone: bp });
+                }
+              }
+            }
+          }
+          if (target === "seller" || target === "all") {
+            if (/^01[016789][0-9]{7,8}$/.test(sellerPhone)) {
+              recipients.push({ label: "매도·임대인", phone: sellerPhone });
+            }
+          }
+        } else {
+          if (/^01[016789][0-9]{7,8}$/.test(brokerMobile)) {
+            recipients.push({ label: "담당 공인중개사", phone: brokerMobile });
+          } else {
+            recipients.push({ label: "본사 관리자", phone: "01022864150" });
+          }
+        }
+
+        const smsContent = [
+          `[${svcName}] 거래방(#${roomCode}) 조율 메시지 도착`,
+          ``,
+          `■ 매물: ${row.apartment || "안심거래 매물"}`,
+          `■ 발신: ${newMsg.senderLabel}`,
+          `■ 내용: ${msgText}`,
+          ``,
+          `▶ 거래방 바로 확인/답변:`,
+          roomLink
+        ].join("\n");
+
+        let smsSent = 0;
+        const sentTo = [];
+        for (const rc of recipients) {
+          if (sentTo.includes(rc.phone)) continue;
+          try {
+            const smsRes = await fetch("https://www.wooriapt.app/api/send-sms", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                phone: rc.phone,
+                subject: `[${svcName}] 거래방 조율 알림 (#${roomCode})`,
+                content: smsContent
+              })
+            });
+            if (smsRes.ok) {
+              smsSent += 1;
+              sentTo.push(rc.phone);
+            }
+          } catch (e) {}
+        }
+
+        return res.status(200).json({
+          ok: true,
+          message: newMsg,
+          messages: nextMsgs,
+          smsSent,
+          hasSellerPhone: !!sellerPhone
+        });
+      }
+
+      if (body.action === "admin_update_request") {
         const reqNo = clean(body.requestNumber).replace(/\D/g, "").slice(0, 4);
         if (!reqNo) {
           return res.status(400).json({ ok: false, message: "requestNumber 필요" });
