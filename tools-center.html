@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#1165d7">
-  <title>반경 300m 상권분석 지도 & 전기·수도·가스 입주연결·해지정산 매칭기 | 점포·상가 안심딜</title>
+  <title>전기·수도·가스 입주연결·해지정산 매칭기 | 우리아파트 안심거래</title>
   <meta name="description" content="전국 시·도·구·동 선택만으로 소상공인진흥공단 DB 반경 300m 실시간 상권분석 지도 말풍선 제공! 상가·점포 전기(123)·수도(120)·관할 도시가스 자동 매칭 및 해지 요금 정산·임대인 카톡 전송을 지원합니다.">
   <meta name="keywords" content="소상공인상권분석, 상권분석지도, 상가공과금정산, 도시가스해지정산, 전기요금해지정산, 수도요금정산, 점포안심딜, 안심딜">
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
@@ -1259,8 +1259,8 @@
       <a class="logo" href="index.html">
         <span class="logo-app-icon">🏪</span>
         <div>
-          <strong>안심딜 · 우리아파트 안심거래</strong>
-          <span>상권분석 지도(300m) &amp; 전기·수도·가스 입주연결·해지정산 매칭기</span>
+          <strong>우리아파트 안심거래</strong>
+          <span>전기·수도·가스 입주연결·해지정산 매칭기</span>
         </div>
       </a>
 
@@ -1279,21 +1279,21 @@
 
   <!-- 상단 2대 핵심 도구 전환 탭 + 매수,매물 등록 바로가기 -->
   <nav class="tool-tabs" aria-label="핵심 도구 선택" style="max-width:calc(100vw - 20px) !important;overflow-x:auto !important;">
-    <button type="button" id="tabBtnMap" class="tool-tab-btn map-tab active" onclick="switchToolTab('map')">
-      <span>🗺️ 상권분석 지도</span>
+    <button type="button" class="tool-tab-btn" style="background:#f1f5f9 !important;color:#1e293b !important;border:1px solid #cbd5e1 !important;" onclick="if (history.length > 1) { history.back(); } else { location.href = '/'; }">
+      <span>← 뒤로가기</span>
     </button>
-    <button type="button" id="tabBtnUtility" class="tool-tab-btn util-tab" onclick="switchToolTab('utility')">
+    <button type="button" id="tabBtnUtility" class="tool-tab-btn util-tab active" onclick="switchToolTab('utility')">
       <span>⚡ 전기·수도·가스 입주연결·해지정산</span>
     </button>
     <a href="/home.html" class="tool-tab-btn" style="background:linear-gradient(135deg,#1165d7,#1d4ed8) !important;color:#ffffff !important;box-shadow:0 2px 8px rgba(17,101,215,0.32) !important;text-decoration:none !important;">
-      <span>매수,매물 등록 바로가기 ›</span>
+      <span>매수·매물 등록 바로가기 ›</span>
     </a>
   </nav>
 
   <!-- =====================================================================
        [탭 1] 소상공인시장진흥공단 DB 상권분석 지도 (반경 300m)
        ===================================================================== -->
-  <div id="panel-map" class="tab-panel active">
+  <div id="panel-map" class="tab-panel" style="display:none !important;">
     <!-- 바닥 100% 풀스크린 카카오 지도 -->
     <div id="realMap"></div>
 
@@ -1515,7 +1515,7 @@
   <!-- =====================================================================
        [탭 2] 전기 · 수도 · 가스 입주연결 · 이사해지 정산 매칭기
        ===================================================================== -->
-  <div id="panel-utility" class="tab-panel">
+  <div id="panel-utility" class="tab-panel active" style="padding-top:52px;">
     <section class="hero-banner utility-hero">
       <div>
         <h1>⚡ 전기 · 수도 · 가스 입주연결 · 해지정산 매칭기</h1>
