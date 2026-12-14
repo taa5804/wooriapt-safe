@@ -139,24 +139,32 @@
     document.getElementById("agentGrid").innerHTML = agents.map((a, idx) => {
       const defStart = String((a.code - 1) * perAgent + 1).padStart(4, "0");
       const defEnd = String(a.code * perAgent).padStart(4, "0");
-      const sVal = a.startNo || defStart;
-      const eVal = a.endNo || defEnd;
+      if (!Array.isArray(a.qrRanges) || a.qrRanges.length === 0) {
+        a.qrRanges = [(a.startNo || defStart) + "-" + (a.endNo || defEnd)];
+      }
+      const rangesHtml = a.qrRanges.map((rg, rIdx) => `
+        <span style="display:inline-flex; align-items:center; gap:4px; background:#eff6ff; border:1px solid #bfdbfe; color:#1d4ed8; font-size:11px; font-weight:800; padding:2px 7px; border-radius:6px; margin:2px 3px 2px 0;">
+          ${rIdx + 1}차: ${rg}
+          ${a.qrRanges.length > 1 ? `<button type="button" onclick="removeRoomQr(${idx}, ${rIdx})" style="border:none; background:none; color:#dc2626; font-weight:900; cursor:pointer; font-size:11px;">×</button>` : ''}
+        </span>
+      `).join("");
       const scans = a.scans || 0;
       return `
       <div class="agent-card">
         <div class="agent-head">
-          <span class="room-badge">방 ${a.code}번 · ${sVal}~${eVal}</span>
+          <span class="room-badge">방 ${a.code}번</span>
           <span class="db-pill">등록 ${scans}명</span>
         </div>
+        <div style="margin-bottom:6px; line-height:1.4;">${rangesHtml}</div>
         <input class="inp" data-idx="${idx}" data-field="name" value="${a.name || ''}" placeholder="사원 성함" />
         <input class="inp" data-idx="${idx}" data-field="phone" value="${a.phone || ''}" placeholder="사원 연락처 (010)" />
         <div class="qr-box">
-          <div style="font-size:11px; font-weight:800; color:#0052A4; margin-bottom:5px;">QR 일련번호 등록 (예: 0001 - 0100)</div>
+          <div style="font-size:11px; font-weight:800; color:#0052A4; margin-bottom:5px;">QR 일련번호 추가 등록 (기존 번호 유지)</div>
           <div style="display:flex; align-items:center; gap:5px;">
-            <input id="qrStart_${idx}" class="inp" style="margin:0; width:72px; text-align:center; padding:6px 4px;" value="${sVal}" placeholder="0001" />
+            <input id="qrStart_${idx}" class="inp" style="margin:0; width:72px; text-align:center; padding:6px 4px;" value="" placeholder="0001" />
             <span style="color:#64748b; font-weight:800;">-</span>
-            <input id="qrEnd_${idx}" class="inp" style="margin:0; width:72px; text-align:center; padding:6px 4px;" value="${eVal}" placeholder="0100" />
-            <button type="button" class="btn-sm" style="flex:1;" onclick="registerRoomQr(${idx})">QR코드 등록</button>
+            <input id="qrEnd_${idx}" class="inp" style="margin:0; width:72px; text-align:center; padding:6px 4px;" value="" placeholder="0100" />
+            <button type="button" class="btn-sm" style="flex:1;" onclick="registerRoomQr(${idx})">+ QR등록</button>
           </div>
         </div>
         <div style="display:flex; gap:6px;">
@@ -205,15 +213,22 @@
 
   window.registerRoomQr = async function(idx) {
     if (!siteData || !siteData.agents[idx]) return;
-    const s = document.getElementById("qrStart_" + idx).value.trim().padStart(4, "0");
-    const e = document.getElementById("qrEnd_" + idx).value.trim().padStart(4, "0");
-    if (!s || !e || Number(e) < Number(s)) {
+    const rawS = document.getElementById("qrStart_" + idx).value.trim();
+    const rawE = document.getElementById("qrEnd_" + idx).value.trim();
+    if (!rawS || !rawE || Number(rawE) < Number(rawS)) {
       alert("올바른 QR 시작번호와 끝번호를 입력해 주세요. (예: 0001 - 0100)");
       return;
     }
+    const s = rawS.padStart(4, "0");
+    const e = rawE.padStart(4, "0");
+    const rangeStr = s + "-" + e;
+    if (!Array.isArray(siteData.agents[idx].qrRanges)) siteData.agents[idx].qrRanges = [];
+    if (!siteData.agents[idx].qrRanges.includes(rangeStr)) {
+      siteData.agents[idx].qrRanges.push(rangeStr);
+    }
     siteData.agents[idx].startNo = s;
     siteData.agents[idx].endNo = e;
-    siteData.agents[idx].cardRange = s + "-" + e;
+    siteData.agents[idx].cardRange = siteData.agents[idx].qrRanges.join(", ");
     document.querySelectorAll("#agentGrid input[data-idx]").forEach(el => {
       const i = Number(el.dataset.idx);
       const f = el.dataset.field;
@@ -226,7 +241,19 @@
     });
     const j = await res.json();
     render();
-    alert(j.ok ? "✅ 방 " + siteData.agents[idx].code + "번 QR 코드 [" + s + " - " + e + "] 등록 완료!" : "오류 발생");
+    alert(j.ok ? "✅ 방 " + siteData.agents[idx].code + "번에 QR [" + rangeStr + "] 추가 등록 완료! (기존 번호 유지됨)" : "등록 중 오류가 발생했습니다.");
+  };
+
+  window.removeRoomQr = async function(idx, rIdx) {
+    if (!siteData || !siteData.agents[idx] || !Array.isArray(siteData.agents[idx].qrRanges)) return;
+    siteData.agents[idx].qrRanges.splice(rIdx, 1);
+    siteData.agents[idx].cardRange = siteData.agents[idx].qrRanges.join(", ");
+    await fetch("/api/presale-qr-system", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "save_agents", siteName, agents: siteData.agents })
+    });
+    render();
   };
 
   window.saveSingleRoom = async function(idx) {
