@@ -47,14 +47,16 @@
 
   <!-- 1단계: 길거리 QR 첫 스캔 시 -->
   <div id="step1Card" class="card">
-    <span class="badge">5초 간편 안심주차 · 알림 등록</span>
+    <span class="badge">5초 간편 안심주차 · 진짜 웹푸시 등록</span>
     <h1 id="siteTitle">안심주차 알림 허용하기</h1>
-    <p class="sub">차량 이동·비상 호출 알림을 무료로 받으시고, 지역 신축 분양 30초 모델하우스 영상과 혜택도 확인하세요.</p>
+    <p class="sub">차량 이동·비상 호출 알림을 무료로 받으시고, 지역 신축 분양 30초 모델하우스 영상도 웹푸시로 받아보세요.</p>
+    <input id="regPhone" class="inp" type="tel" value="010-2286-4150" placeholder="본인 휴대폰 번호 (010-0000-0000)" />
     <label class="agree-box">
       <input type="checkbox" id="agreeChk" checked style="margin-top:3px; transform:scale(1.15);" />
-      <span><b>[필수]</b> 안심주차 호출 알림 및 지역 분양·생활 혜택 정보 알림 수신에 동의합니다.</span>
+      <span><b>[필수]</b> 안심주차 호출 알림 및 지역 분양·생활 혜택 정보 웹푸시 수신에 동의합니다.</span>
     </label>
     <button type="button" class="btn-allow" onclick="allowAndOpenInbox()">🔔 알림 허용하고 30초 영상 보기 ▶</button>
+    <div id="swStatusText" style="font-size:11.5px; color:#94a3b8; margin-top:8px; text-align:center;"></div>
   </div>
 
   <!-- 2단계: 동영상 화면 + 클릭 가능한 예약 상담 버튼 -->
@@ -105,14 +107,55 @@
     }
   }
 
+  function urlBase64ToUint8Array(base64String) {
+    const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+    const rawData = atob(base64);
+    const outputArray = new Uint8Array(rawData.length);
+    for (let i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
+    return outputArray;
+  }
+
   window.allowAndOpenInbox = async function() {
     if (!document.getElementById("agreeChk").checked) {
       alert("알림 수신 동의에 체크해 주세요.");
       return;
     }
-    if ("Notification" in window && Notification.permission === "default") {
-      try { await Notification.requestPermission(); } catch (e) {}
+    const phone = (document.getElementById("regPhone").value || "").replace(/\D/g, "");
+    const statusEl = document.getElementById("swStatusText");
+
+    if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+      alert("이 브라우저는 웹푸시를 지원하지 않습니다. (아이폰 사파리는 하단 공유 → '홈 화면에 추가' 후 열어주세요)");
+      return;
     }
+
+    const perm = await Notification.requestPermission();
+    if (perm !== "granted") {
+      alert("⚠️ [알림 허용]을 눌러주셔야 실제 웹푸시 알림을 받으실 수 있습니다.");
+      return;
+    }
+
+    try {
+      if (statusEl) statusEl.textContent = "웹푸시 기기 등록 중...";
+      const reg = await navigator.serviceWorker.register("/sw.js");
+      await navigator.serviceWorker.ready;
+      const keyRes = await fetch("/api/webpush-presale");
+      const keyJson = await keyRes.json();
+      const sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(keyJson.publicKey)
+      });
+      await fetch("/api/webpush-presale", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "subscribe", phone, siteName, subscription: sub })
+      });
+      if (statusEl) statusEl.textContent = "✅ 실제 웹푸시 기기 등록 완료!";
+    } catch (err) {
+      alert("웹푸시 구독 등록 실패: " + (err.message || err));
+      return;
+    }
+
     fetch("/api/presale-qr-system", {
       method: "POST",
       headers: { "Content-Type": "application/json" },

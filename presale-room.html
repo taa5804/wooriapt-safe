@@ -272,32 +272,26 @@
     const videoUrl = document.getElementById("pushVideoUrl").value.trim();
     const videoFileEl = document.getElementById("pushVideoFile");
     const videoName = (videoFileEl.files && videoFileEl.files[0]) ? videoFileEl.files[0].name : "";
-    const res = await fetch("/api/presale-qr-system", {
+    const res = await fetch("/api/webpush-presale", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "send_bulk_push", siteName, title, memo, testPhone, videoUrl, videoName, selectedRooms })
+      body: JSON.stringify({
+        action: "send",
+        phone: testPhone,
+        title: "[" + siteName + "] " + (title || "30초 모델하우스 영상"),
+        body: memo || "터치하시면 30초 모델하우스 영상과 예약 상담이 바로 열립니다 ▶",
+        url: location.origin + "/presale-inbox?site=" + encodeURIComponent(siteName) + "&direct=1&video=" + encodeURIComponent(videoUrl || "/modelhouse-sample-30s.mp4")
+      })
     });
     const j = await res.json();
-    if (j.insufficient) {
-      alert("⚠️ 충전 잔액이 부족합니다! (필요: " + j.needed.toLocaleString() + "원 / 현재 잔액: " + j.balance.toLocaleString() + "원)\n발송할 방 선택을 줄이거나 [⚡ 본부장 일괄 충전하기]를 진행해 주세요.");
+    if (j.noSubscription) {
+      alert("⚠️ " + j.message);
       return;
     }
-    if (j.ok && j.data) {
-      siteData = j.data;
-      render();
-      const rawV = videoUrl || "/modelhouse-sample-30s.mp4";
-      const directVideoUrl = rawV.startsWith("http") ? rawV : (location.origin + (rawV.startsWith("/") ? "" : "/") + rawV);
-      if ("Notification" in window) {
-        if (Notification.permission === "default") { try { await Notification.requestPermission(); } catch(e){} }
-        if (Notification.permission === "granted") {
-          const n = new Notification("🔔 [" + siteName + "] " + (title || "30초 모델하우스 영상"), {
-            body: "터치하시면 30초 모델하우스 동영상이 바로 열립니다 ▶",
-            icon: "/icon-192.png"
-          });
-          n.onclick = function() { window.open(directVideoUrl, "_blank"); };
-        }
-      }
-      alert((j.smsOk ? "✅ 실제 발송 완료! (" + (j.sentPhones || 1) + "건 휴대폰 전송 성공)" : "⚠️ 발송 응답: " + (j.smsError || "확인 필요")) + "\n\n▶ 발송된 30초 동영상 링크:\n" + directVideoUrl);
+    if (j.ok) {
+      alert("✅ 진짜 웹푸시 발송 완료! (성공: " + j.sent + "건 / 실패: " + (j.failed || 0) + "건)\n문자(LMS)가 아닌 실제 웹푸시 알림으로 전송되었습니다.");
+    } else {
+      alert("⚠️ 웹푸시 발송 실패: " + (j.message || j.error || "확인 필요"));
     }
   };
 
