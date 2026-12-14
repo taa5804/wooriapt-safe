@@ -67,6 +67,17 @@
 
     <input id="pushTitle" class="inp" value="신축 모델하우스 30초 투어 & 특별 혜택 안내" placeholder="웹푸시 제목" />
     <textarea id="pushMemo" class="inp" rows="2" placeholder="전달 메모 / 희망 발송일시 (예: 목요일 오후 5시 발송)"></textarea>
+    <div style="background:#f8fafc; border:1.5px dashed #0052A4; border-radius:10px; padding:10px; margin:8px 0;">
+      <div style="font-size:12px; font-weight:900; color:#0052A4; margin-bottom:6px;">🎬 30초 모델하우스 동영상 업로드 (MP4 · MOV 또는 영상 링크)</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <input type="file" id="pushVideoFile" accept="video/*" onchange="handleVideoSelect(event)" style="font-size:12px; flex:1; min-width:200px;" />
+        <input id="pushVideoUrl" class="inp" style="margin:0; flex:1.2; min-width:220px;" value="/modelhouse-sample-30s.mp4" placeholder="또는 영상 URL 입력" />
+      </div>
+      <div id="videoPreviewWrap" style="margin-top:8px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <video id="pushVideoPreview" src="/modelhouse-sample-30s.mp4" controls playsinline style="width:150px; height:90px; background:#000; border-radius:8px; object-fit:cover;"></video>
+        <span id="pushVideoStatus" style="font-size:11.5px; color:#047857; font-weight:800;">기본 샘플 영상 연결됨 (파일 선택 시 즉시 교체)</span>
+      </div>
+    </div>
     <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:10px; margin:8px 0;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
         <span style="font-size:12px; font-weight:900; color:#0052A4;">📌 발송 대상 방 선택 (1번 ~ 25번)</span>
@@ -236,6 +247,15 @@
     document.getElementById("pushTargetText").textContent = "선택 " + selected.length + "개 방 · 총 " + cnt + "명 (" + cost.toLocaleString() + "원, VAT 별도)";
   };
 
+  window.handleVideoSelect = function(ev) {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    const objUrl = URL.createObjectURL(file);
+    const vid = document.getElementById("pushVideoPreview");
+    vid.src = objUrl;
+    document.getElementById("pushVideoStatus").textContent = "✅ 업로드 파일 선택됨: " + file.name + " (" + (file.size / 1024 / 1024).toFixed(1) + "MB)";
+  };
+
   window.requestBulkPush = async function() {
     const selectedRooms = Array.from(document.querySelectorAll(".room-chk:checked")).map(c => Number(c.value));
     if (selectedRooms.length === 0) {
@@ -244,10 +264,13 @@
     }
     const title = document.getElementById("pushTitle").value.trim();
     const memo = document.getElementById("pushMemo").value.trim();
+    const videoUrl = document.getElementById("pushVideoUrl").value.trim();
+    const videoFileEl = document.getElementById("pushVideoFile");
+    const videoName = (videoFileEl.files && videoFileEl.files[0]) ? videoFileEl.files[0].name : "";
     const res = await fetch("/api/presale-qr-system", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "send_bulk_push", siteName, title, memo, selectedRooms })
+      body: JSON.stringify({ action: "send_bulk_push", siteName, title, memo, videoUrl, videoName, selectedRooms })
     });
     const j = await res.json();
     if (j.insufficient) {

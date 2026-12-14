@@ -226,6 +226,8 @@ module.exports = async function handler(req, res) {
           date: nowStr,
           title: String(body.title || "30초 모델하우스 영상 웹푸시 발송"),
           memo: String(body.memo || ""),
+          videoUrl: String(body.videoUrl || "/modelhouse-sample-30s.mp4"),
+          videoName: String(body.videoName || ""),
           targetCount: totalScans,
           unitPrice: 800,
           cost,
