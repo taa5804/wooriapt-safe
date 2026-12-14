@@ -105,9 +105,10 @@
 
 <div id="qrModal" class="qr-modal" onclick="if(event.target===this)this.classList.remove('active')">
   <div class="qr-box">
-    <h3 id="qrModalTitle" style="font-size:16px; font-weight:900; margin-bottom:8px;">사원 고유 QR</h3>
-    <img id="qrModalImg" src="" alt="QR" style="width:220px; height:220px; margin:8px auto; display:block; border:1px solid #e2e8f0; border-radius:10px;" />
-    <p id="qrModalUrl" style="font-size:11px; color:#475569; word-break:break-all; margin:8px 0;"></p>
+    <h3 id="qrModalTitle" style="font-size:16px; font-weight:900; margin-bottom:4px;">사원 전용 QR</h3>
+    <div id="qrCodeBadge" style="display:inline-block; background:#eff6ff; border:1.5px solid #2563eb; color:#1d4ed8; font-size:12.5px; font-weight:900; padding:4px 10px; border-radius:8px; margin-bottom:6px;">등록 코드 넘버: #01 (001~020번)</div>
+    <img id="qrModalImg" src="" alt="QR" style="width:210px; height:210px; margin:6px auto; display:block; border:1px solid #e2e8f0; border-radius:10px;" />
+    <p id="qrModalInfo" style="font-size:12px; color:#334155; font-weight:700; margin:6px 0;"></p>
     <a id="qrOpenInbox" href="#" target="_blank" class="btn-sm" style="background:#059669; padding:8px 14px; font-size:12.5px;">📱 5초 등록·수신함 체험 열기</a>
     <button type="button" onclick="document.getElementById('qrModal').classList.remove('active')" style="margin-top:10px; display:block; width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; background:#f8fafc; font-weight:800; cursor:pointer;">닫기</button>
   </div>
@@ -138,10 +139,14 @@
     document.getElementById("kpiLeads").textContent = leads.length + "건";
 
     const perAgent = qty === 1000 ? 40 : 20;
-    document.getElementById("agentGrid").innerHTML = agents.map((a, idx) => `
+    document.getElementById("agentGrid").innerHTML = agents.map((a, idx) => {
+      const startNo = String((a.code - 1) * perAgent + 1).padStart(3, "0");
+      const endNo = String(a.code * perAgent).padStart(3, "0");
+      const codeStr = "PS-" + String(a.code).padStart(2, "0");
+      return `
       <div class="agent-card">
         <div class="agent-head">
-          <span>사원 코드 #${a.code} (${perAgent}장 배정)</span>
+          <span>코드 ${codeStr} (#${startNo}~#${endNo})</span>
           <span style="color:#34d399;">등록 ${a.scans || 0}명</span>
         </div>
         <input class="inp" data-idx="${idx}" data-field="name" value="${a.name || ''}" placeholder="사원 성함" />
@@ -151,7 +156,8 @@
           <a class="btn-sm" style="background:#059669;" href="/presale-inbox?site=${encodeURIComponent(siteName)}&agent=${a.code}" target="_blank">등록화면 열기</a>
         </div>
       </div>
-    `).join("");
+    `;
+    }).join("");
 
     const pushes = siteData.pushRequests || [];
     document.getElementById("pushTable").innerHTML = pushes.length ? pushes.map(p => `
@@ -164,10 +170,17 @@
   }
 
   window.showAgentQr = function(code) {
+    const qty = (siteData && siteData.qty) || 500;
+    const perAgent = qty === 1000 ? 40 : 20;
+    const startNo = String((code - 1) * perAgent + 1).padStart(3, "0");
+    const endNo = String(code * perAgent).padStart(3, "0");
+    const codeStr = "PS-" + String(code).padStart(2, "0");
+    const ag = siteData && siteData.agents ? siteData.agents.find(a => a.code === code) : null;
     const url = location.origin + "/presale-inbox?site=" + encodeURIComponent(siteName) + "&agent=" + code;
-    document.getElementById("qrModalTitle").textContent = siteName + " · 사원 #" + code + " 전용 QR";
+    document.getElementById("qrModalTitle").textContent = siteName + " · " + (ag ? ag.name : ("사원 " + code));
+    document.getElementById("qrCodeBadge").textContent = "코드 등록 넘버: " + codeStr + " (카드 #" + startNo + " ~ #" + endNo + ")";
     document.getElementById("qrModalImg").src = "https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=" + encodeURIComponent(url);
-    document.getElementById("qrModalUrl").textContent = url;
+    document.getElementById("qrModalInfo").textContent = "배정 수량: " + perAgent + "장 · 전용 추적 코드 " + codeStr;
     document.getElementById("qrOpenInbox").href = url;
     document.getElementById("qrModal").classList.add("active");
   };
