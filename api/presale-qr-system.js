@@ -238,14 +238,42 @@ module.exports = async function handler(req, res) {
         siteData.updatedAt = nowStr;
         const dbSaved = await saveSite(siteId, siteData);
         const inboxUrl = "https://www.wooriapt.app/presale-inbox?site=" + encodeURIComponent(siteData.siteName) + "&video=" + encodeURIComponent(reqItem.videoUrl);
-        const smsOk = await notifyCeoLms("[분양사 일괄 웹푸시 발송완료]", [
-          "[우리아파트 30초 영상 웹푸시 발송]",
-          "■ 현장: " + siteData.siteName,
-          "• 제목: " + reqItem.title,
-          "• 발송 대상: " + totalScans + "명 (차감: " + cost.toLocaleString() + "원, VAT 별도)",
-          "▶ 30초 동영상 바로보기(수신함): " + inboxUrl
-        ]);
-        return res.status(200).json({ ok: true, dbSaved, smsOk, sentCount: totalScans, cost, data: siteData });
+        const targetPhones = new Set();
+        const testPh = String(body.testPhone || "01022864150").replace(/\D/g, "");
+        if (/^010\d{8}$/.test(testPh)) targetPhones.add(testPh);
+        (siteData.leads || []).forEach(l => {
+          if (selectedRooms.includes(Number(l.agentNo))) {
+            const p = String(l.customerPhone || "").replace(/\D/g, "");
+            if (/^010\d{8}$/.test(p)) targetPhones.add(p);
+          }
+        });
+        const msgText = [
+          "[" + siteData.siteName + "] " + reqItem.title,
+          reqItem.memo ? reqItem.memo : "거실·주방·발코니·안방·욕실 30초 모델하우스 영상을 확인해 보세요.",
+          "▶ 30초 동영상 바로보기: " + inboxUrl
+        ].join("\n");
+        let sentPhones = 0;
+        let lastErr = "";
+        for (const ph of targetPhones) {
+          try {
+            const sr = await fetch("https://www.wooriapt.app/api/send-sms", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                phone: ph,
+                subject: ("[" + siteData.siteName + "] 30초 모델하우스").slice(0, 40),
+                content: msgText,
+                type: "LMS"
+              })
+            });
+            const sj = await sr.json().catch(() => ({}));
+            if (sr.ok && sj.ok) sentPhones++;
+            else lastErr = sj.message || ("HTTP " + sr.status);
+          } catch (e) {
+            lastErr = String(e.message || e);
+          }
+        }
+        return res.status(200).json({ ok: true, dbSaved, smsOk: sentPhones > 0, sentPhones, smsError: lastErr, sentCount: totalScans, cost, data: siteData });
       }
 
       if (action === "register_qr" || action === "submit_lead") {
