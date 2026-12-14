@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>안심주차 QR 등록 · 모델하우스 전용 수신함</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; background: #071426; color: #f8fafc; min-height: 100vh; }
+  .wrap { max-width: 460px; margin: 0 auto; padding: 18px 14px 50px; }
+  .card { background: #0b1f38; border: 1.5px solid rgba(214,178,110,0.45); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
+  .badge { display: inline-block; background: #1d4ed8; color: #fff; font-size: 11px; font-weight: 900; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+  h1 { font-size: 20px; font-weight: 900; color: #fff; margin-bottom: 8px; }
+  .sub { font-size: 13px; color: #cbd5e1; line-height: 1.55; margin-bottom: 14px; }
+  .agree-box { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.16); border-radius: 10px; padding: 12px; font-size: 12.5px; color: #e2e8f0; margin-bottom: 14px; display: flex; gap: 8px; align-items: flex-start; }
+  .btn-allow { width: 100%; background: linear-gradient(135deg, #059669, #047857); color: #fff; border: none; border-radius: 12px; padding: 15px; font-size: 15.5px; font-weight: 900; cursor: pointer; box-shadow: 0 6px 18px rgba(5,150,105,0.35); }
+  .inbox-card { display: none; }
+  .inbox-card.active { display: block; }
+  .push-preview { background: #1e293b; border-left: 4px solid #38bdf8; border-radius: 10px; padding: 11px 13px; margin-bottom: 14px; font-size: 12.5px; }
+  video { width: 100%; border-radius: 12px; background: #000; border: 1px solid rgba(255,255,255,0.15); margin-bottom: 12px; }
+  .inp { width: 100%; background: #071426; border: 1px solid rgba(255,255,255,0.22); color: #fff; padding: 11px 12px; border-radius: 9px; font-size: 13.5px; margin-bottom: 9px; }
+  .btn-book { width: 100%; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; border: none; border-radius: 10px; padding: 13px; font-size: 14.5px; font-weight: 900; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+    <a href="/presale-matcher" style="color:#94a3b8; font-size:12.5px; text-decoration:none; font-weight:800;">‹ 분양 분석기로 돌아가기</a>
+    <span id="agentTag" style="font-size:11.5px; color:#fde047; font-weight:800;"></span>
+  </div>
+
+  <!-- 1단계: 길거리 5초 알림 허용 -->
+  <div id="step1Card" class="card">
+    <span class="badge">5초 간편 안심주차 · 전용 수신함 등록</span>
+    <h1 id="siteTitle">안심주차 알림 허용하기</h1>
+    <p class="sub">차량 이동·비상 호출 알림을 카톡/문자 대신 무료로 받으시고, 지역 신축 분양 30초 모델하우스 영상과 혜택도 수신함에서 확인하세요.</p>
+
+    <label class="agree-box">
+      <input type="checkbox" id="agreeChk" checked style="margin-top:3px; transform:scale(1.15);" />
+      <span><b>[필수]</b> 안심주차 호출 알림 및 지역 분양·생활 혜택 정보 알림(웹푸시·수신함) 수신에 동의합니다.</span>
+    </label>
+
+    <button type="button" class="btn-allow" onclick="allowAndOpenInbox()">🔔 알림 허용하고 전용 수신함 열기 ▶</button>
+  </div>
+
+  <!-- 2단계: 전용 수신함 + 30초 모델하우스 영상 + 예약 상담 -->
+  <div id="step2Inbox" class="card inbox-card">
+    <span class="badge" style="background:#059669;">📬 내 전용 수신함 (Inbox) 도착 메시지</span>
+    <div class="push-preview">
+      <div style="font-weight:900; color:#fde047; margin-bottom:3px;">🔔 [웹푸시 도착] <span id="inboxSiteName"></span></div>
+      <div style="color:#e2e8f0;">거실·주방·발코니·안방·욕실 30초 모델하우스 영상이 도착했습니다. 알림을 놓쳐도 이 수신함에서 언제든 다시 보실 수 있습니다.</div>
+    </div>
+
+    <video id="modelhouseVideo" src="/modelhouse-sample-30s.mp4" controls playsinline preload="metadata"></video>
+
+    <h2 style="font-size:16px; font-weight:900; color:#fde047; margin:6px 0 10px;">📅 모델하우스 방문 · 예약 상담 신청</h2>
+    <input id="custName" class="inp" placeholder="성함 (예: 김철수)" />
+    <input id="custPhone" class="inp" type="tel" placeholder="휴대폰 번호 (010-0000-0000)" />
+    <input id="visitDate" class="inp" type="date" />
+    <input id="carNumber" class="inp" placeholder="(선택) 안심주차 등록 차량번호 (예: 12가 3456)" />
+    <button type="button" class="btn-book" onclick="submitLead()">✅ 모델하우스 방문 · 예약 상담 신청하기</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  const params = new URLSearchParams(location.search);
+  const siteName = params.get("site") || "목동윤슬자이(오피스텔)";
+  const agentNo = Number(params.get("agent") || 1);
+  document.getElementById("agentTag").textContent = "전담 사원코드 #" + agentNo;
+  document.getElementById("siteTitle").textContent = siteName + " 안심주차 · 수신함 등록";
+  document.getElementById("inboxSiteName").textContent = siteName;
+
+  window.allowAndOpenInbox = async function() {
+    if (!document.getElementById("agreeChk").checked) {
+      alert("알림 수신 동의에 체크해 주세요.");
+      return;
+    }
+    if ("Notification" in window && Notification.permission === "default") {
+      try { await Notification.requestPermission(); } catch (e) {}
+    }
+    fetch("/api/presale-qr-system", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "register_qr", siteName, agent: agentNo })
+    }).catch(() => {});
+
+    document.getElementById("step1Card").style.display = "none";
+    document.getElementById("step2Inbox").classList.add("active");
+    const vid = document.getElementById("modelhouseVideo");
+    if (vid) { try { vid.play(); } catch (e) {} }
+  };
+
+  window.submitLead = async function() {
+    const customerName = document.getElementById("custName").value.trim();
+    const customerPhone = document.getElementById("custPhone").value.trim();
+    const visitDate = document.getElementById("visitDate").value || "빠른상담희망";
+    const carNumber = document.getElementById("carNumber").value.trim();
+    if (!customerName || !customerPhone) {
+      alert("성함과 휴대폰 번호를 입력해 주세요.");
+      return;
+    }
+    const res = await fetch("/api/presale-qr-system", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "submit_lead", siteName, agent: agentNo, customerName, customerPhone, visitDate, carNumber })
+    });
+    const j = await res.json();
+    if (j.ok) {
+      alert("✅ 모델하우스 방문 예약 상담이 접수되었습니다! (전담 사원 #" + agentNo + " 배정 완료)");
+    } else {
+      alert("접수 중 오류가 발생했습니다.");
+    }
+  };
+})();
+</script>
+</body>
+</html>
