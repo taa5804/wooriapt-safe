@@ -161,7 +161,6 @@
           <span class="room-badge">방 ${a.code}번 · 총 ${roomIssued}장</span>
           <span class="db-pill">등록 ${scans}명</span>
         </div>
-        ${rangesHtml ? `<div style="margin-bottom:6px; line-height:1.4;">${rangesHtml}</div>` : ''}
         <input class="inp" data-idx="${idx}" data-field="name" value="${a.name || ''}" placeholder="사원 성함" />
         <input class="inp" data-idx="${idx}" data-field="phone" value="${a.phone || ''}" placeholder="사원 연락처 (010)" />
         <div class="qr-box">
@@ -249,7 +248,18 @@
     });
     const j = await res.json();
     render();
-    alert(j.ok ? "✅ 방 " + siteData.agents[idx].code + "번에 QR [" + rangeStr + "] 추가 등록 완료! (기존 번호 유지됨)" : "등록 중 오류가 발생했습니다.");
+    if (j.ok) {
+      let totalCnt = 0;
+      const lines = siteData.agents[idx].qrRanges.map((rg, rIdx) => {
+        const ps = String(rg).split("-");
+        const c = (ps.length === 2 && Number(ps[1]) >= Number(ps[0])) ? (Number(ps[1]) - Number(ps[0]) + 1) : 0;
+        totalCnt += c;
+        return `• ${rIdx + 1}차: ${rg} (${c}장)`;
+      });
+      alert("✅ 방 " + siteData.agents[idx].code + "번에 QR [" + rangeStr + "] 등록 완료!\n\n[누적 등록 내역]\n" + lines.join("\n") + "\n▶ 총 " + totalCnt + "장 발행");
+    } else {
+      alert("등록 중 오류가 발생했습니다.");
+    }
   };
 
   window.removeRoomQr = async function(idx, rIdx) {
