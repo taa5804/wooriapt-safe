@@ -38,9 +38,9 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="topbar">
-    <a href="/presale-matcher" class="btn-back">‹ 분양 분석기 목록으로 돌아가기</a>
-    <span style="font-size:12px; color:#94a3b8; font-weight:700;">안심보험 25개 사원코드 · 웹푸시+수신함 엔진 연동</span>
+  <div class="topbar" style="position:sticky; top:0; z-index:100; background:rgba(7,20,38,0.94); backdrop-filter:blur(8px); padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.1);">
+    <button type="button" class="btn-back" style="cursor:pointer;" onclick="if(history.length>1){history.back();}else{location.href='/presale-matcher';}">← 뒤로가기</button>
+    <a href="/presale-matcher" class="btn-back">🏠 분양 분석기 목록</a>
   </div>
 
   <div class="hero">

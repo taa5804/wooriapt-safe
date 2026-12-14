@@ -24,8 +24,8 @@
 </head>
 <body>
 <div class="wrap">
-  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-    <a href="/presale-matcher" style="color:#94a3b8; font-size:12.5px; text-decoration:none; font-weight:800;">‹ 분양 분석기로 돌아가기</a>
+  <div style="position:sticky; top:0; z-index:100; background:rgba(7,20,38,0.94); backdrop-filter:blur(8px); padding:10px 0; display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; border-bottom:1px solid rgba(255,255,255,0.1);">
+    <button type="button" onclick="if(history.length>1){history.back();}else{location.href='/presale-matcher';}" style="background:rgba(255,255,255,0.12); color:#fff; border:1px solid rgba(255,255,255,0.25); padding:7px 13px; border-radius:8px; font-size:12.5px; font-weight:900; cursor:pointer;">← 뒤로가기</button>
     <span id="agentTag" style="font-size:11.5px; color:#fde047; font-weight:800;"></span>
   </div>
 
@@ -59,6 +59,7 @@
     <input id="visitDate" class="inp" type="date" />
     <input id="carNumber" class="inp" placeholder="(선택) 안심주차 등록 차량번호 (예: 12가 3456)" />
     <button type="button" class="btn-book" onclick="submitLead()">✅ 모델하우스 방문 · 예약 상담 신청하기</button>
+    <button type="button" onclick="if(history.length>1){history.back();}else{location.href='/presale-matcher';}" style="width:100%; margin-top:8px; background:rgba(255,255,255,0.08); color:#cbd5e1; border:1px solid rgba(255,255,255,0.2); border-radius:10px; padding:11px; font-size:13px; font-weight:800; cursor:pointer;">← 뒤로가기 (이전 화면으로)</button>
   </div>
 </div>
 
