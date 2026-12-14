@@ -66,10 +66,20 @@
     </div>
 
     <input id="pushTitle" class="inp" value="신축 모델하우스 30초 투어 & 특별 혜택 안내" placeholder="웹푸시 제목" />
-    <textarea id="pushMemo" class="inp" rows="2" placeholder="전달 메모 / 희망 발송일시 (예: 목요일 오후 5시 발송 요청)"></textarea>
+    <textarea id="pushMemo" class="inp" rows="2" placeholder="전달 메모 / 희망 발송일시 (예: 목요일 오후 5시 발송)"></textarea>
+    <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:10px; margin:8px 0;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+        <span style="font-size:12px; font-weight:900; color:#0052A4;">📌 발송 대상 방 선택 (1번 ~ 25번)</span>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn-sm" style="padding:4px 9px; font-size:11px; background:#334155;" onclick="toggleAllRooms(true)">전체 선택</button>
+          <button type="button" class="btn-sm" style="padding:4px 9px; font-size:11px; background:#64748b;" onclick="toggleAllRooms(false)">전체 해제</button>
+        </div>
+      </div>
+      <div id="roomSelectGrid" style="display:flex; flex-wrap:wrap; gap:5px;"></div>
+    </div>
     <div class="bulk-row">
-      <span style="font-size:12.5px; color:#334155;">발송 대상: <b id="pushTargetText">전체 등록 차주 0명</b> (건당 800원, VAT 별도)</span>
-      <button type="button" class="btn-push" onclick="requestBulkPush()">🚀 전체 등록 차주에게 일괄 웹푸시 즉시 발송</button>
+      <span style="font-size:12.5px; color:#334155;">발송 대상: <b id="pushTargetText">선택 25개 방 · 총 0명 (0원, VAT 별도)</b></span>
+      <button type="button" class="btn-push" onclick="requestBulkPush()">🚀 선택한 방 차주에게 웹푸시 즉시 발송</button>
     </div>
   </div>
 
@@ -136,7 +146,18 @@
     document.getElementById("kpiScans").textContent = totalScans + "명";
     document.getElementById("kpiWallet").textContent = wallet.toLocaleString() + "원 (" + Math.floor(wallet / 800) + "건)";
     document.getElementById("kpiLeads").textContent = leads.length + "건";
-    document.getElementById("pushTargetText").textContent = "전체 등록 차주 " + totalScans + "명";
+
+    // 발송할 방 1~25번 선택 체크박스 렌더링
+    const prevSelected = new Set(Array.from(document.querySelectorAll(".room-chk:checked")).map(c => Number(c.value)));
+    const useDefaultAll = document.querySelectorAll(".room-chk").length === 0;
+    document.getElementById("roomSelectGrid").innerHTML = agents.map(a => {
+      const checked = useDefaultAll || prevSelected.has(a.code) ? "checked" : "";
+      return `<label style="display:inline-flex; align-items:center; gap:3px; background:#fff; border:1px solid #cbd5e1; border-radius:6px; padding:3px 7px; font-size:11.5px; font-weight:700; cursor:pointer;">
+        <input type="checkbox" class="room-chk" value="${a.code}" ${checked} onchange="updateSelectedSummary()" />
+        방${a.code}(${a.scans || 0})
+      </label>`;
+    }).join("");
+    updateSelectedSummary();
 
     let totalIssuedAll = 0;
     document.getElementById("agentGrid").innerHTML = agents.map((a, idx) => {
@@ -202,23 +223,41 @@
     }
   };
 
+  window.toggleAllRooms = function(flag) {
+    document.querySelectorAll(".room-chk").forEach(c => { c.checked = flag; });
+    updateSelectedSummary();
+  };
+
+  window.updateSelectedSummary = function() {
+    if (!siteData) return;
+    const selected = Array.from(document.querySelectorAll(".room-chk:checked")).map(c => Number(c.value));
+    const cnt = (siteData.agents || []).filter(a => selected.includes(a.code)).reduce((s, a) => s + (a.scans || 0), 0);
+    const cost = cnt * 800;
+    document.getElementById("pushTargetText").textContent = "선택 " + selected.length + "개 방 · 총 " + cnt + "명 (" + cost.toLocaleString() + "원, VAT 별도)";
+  };
+
   window.requestBulkPush = async function() {
+    const selectedRooms = Array.from(document.querySelectorAll(".room-chk:checked")).map(c => Number(c.value));
+    if (selectedRooms.length === 0) {
+      alert("발송할 방을 1개 이상 선택해 주세요.");
+      return;
+    }
     const title = document.getElementById("pushTitle").value.trim();
     const memo = document.getElementById("pushMemo").value.trim();
     const res = await fetch("/api/presale-qr-system", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "send_bulk_push", siteName, title, memo })
+      body: JSON.stringify({ action: "send_bulk_push", siteName, title, memo, selectedRooms })
     });
     const j = await res.json();
     if (j.insufficient) {
-      alert("⚠️ 충전 잔액이 부족합니다! (필요: " + j.needed.toLocaleString() + "원 / 현재 잔액: " + j.balance.toLocaleString() + "원)\n우측 상단 [⚡ 본부장 일괄 충전하기]를 먼저 진행해 주세요.");
+      alert("⚠️ 충전 잔액이 부족합니다! (필요: " + j.needed.toLocaleString() + "원 / 현재 잔액: " + j.balance.toLocaleString() + "원)\n발송할 방 선택을 줄이거나 [⚡ 본부장 일괄 충전하기]를 진행해 주세요.");
       return;
     }
     if (j.ok && j.data) {
       siteData = j.data;
       render();
-      alert("✅ 전체 등록 차주 " + (j.sentCount || 0) + "명에게 30초 동영상 웹푸시+수신함 발송이 완료되었습니다! (차감: " + (j.cost || 0).toLocaleString() + "원)");
+      alert("✅ 선택한 " + selectedRooms.length + "개 방 등록 차주 " + (j.sentCount || 0) + "명에게 30초 동영상 웹푸시+수신함 발송이 완료되었습니다! (차감: " + (j.cost || 0).toLocaleString() + "원)");
     }
   };
 

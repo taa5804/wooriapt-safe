@@ -210,7 +210,12 @@ module.exports = async function handler(req, res) {
           walletBalance: 0,
           agents: default25Agents(), pushRequests: [], leads: []
         };
-        const totalScans = (siteData.agents || []).reduce((s, a) => s + (a.scans || 0), 0);
+        const selectedRooms = Array.isArray(body.selectedRooms) && body.selectedRooms.length > 0
+          ? body.selectedRooms.map(Number)
+          : (siteData.agents || []).map(a => a.code);
+        const totalScans = (siteData.agents || [])
+          .filter(a => selectedRooms.includes(a.code))
+          .reduce((s, a) => s + (a.scans || 0), 0);
         const cost = totalScans * 800;
         if (cost > 0 && (siteData.walletBalance || 0) < cost) {
           return res.status(200).json({ ok: false, insufficient: true, needed: cost, balance: siteData.walletBalance || 0 });
