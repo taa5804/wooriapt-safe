@@ -67,6 +67,11 @@
   const params = new URLSearchParams(location.search);
   const siteName = params.get("site") || "목동윤슬자이(오피스텔)";
   const agentNo = Number(params.get("agent") || 1);
+  const videoParam = params.get("video");
+  if (videoParam) {
+    const vEl = document.getElementById("modelhouseVideo");
+    if (vEl) vEl.src = videoParam;
+  }
   document.getElementById("agentTag").textContent = "전담 사원코드 #" + agentNo;
   document.getElementById("siteTitle").textContent = siteName + " 안심주차 · 수신함 등록";
   document.getElementById("inboxSiteName").textContent = siteName;

@@ -280,7 +280,18 @@
     if (j.ok && j.data) {
       siteData = j.data;
       render();
-      alert("✅ 선택한 " + selectedRooms.length + "개 방 등록 차주 " + (j.sentCount || 0) + "명에게 30초 동영상 웹푸시+수신함 발송이 완료되었습니다! (차감: " + (j.cost || 0).toLocaleString() + "원)");
+      const inboxUrl = location.origin + "/presale-inbox?site=" + encodeURIComponent(siteName) + "&video=" + encodeURIComponent(videoUrl || "/modelhouse-sample-30s.mp4");
+      if ("Notification" in window) {
+        if (Notification.permission === "default") { try { await Notification.requestPermission(); } catch(e){} }
+        if (Notification.permission === "granted") {
+          const n = new Notification("🔔 [" + siteName + "] " + (title || "30초 모델하우스 영상"), {
+            body: "터치하시면 30초 모델하우스 동영상이 바로 재생됩니다 ▶",
+            icon: "/icon-192.png"
+          });
+          n.onclick = function() { window.open(inboxUrl, "_blank"); };
+        }
+      }
+      alert("✅ 선택한 " + selectedRooms.length + "개 방 등록 차주 " + (j.sentCount || 0) + "명에게 30초 동영상 웹푸시+수신함 발송이 완료되었습니다! (차감: " + (j.cost || 0).toLocaleString() + "원)\n\n▶ 발송된 영상 수신함 링크:\n" + inboxUrl);
     }
   };
 

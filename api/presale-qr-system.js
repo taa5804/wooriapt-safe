@@ -237,12 +237,13 @@ module.exports = async function handler(req, res) {
         siteData.pushRequests.unshift(reqItem);
         siteData.updatedAt = nowStr;
         const dbSaved = await saveSite(siteId, siteData);
+        const inboxUrl = "https://www.wooriapt.app/presale-inbox?site=" + encodeURIComponent(siteData.siteName) + "&video=" + encodeURIComponent(reqItem.videoUrl);
         const smsOk = await notifyCeoLms("[분양사 일괄 웹푸시 발송완료]", [
-          "[우리아파트 30초 영상 웹푸시 즉시 발송]",
+          "[우리아파트 30초 영상 웹푸시 발송]",
           "■ 현장: " + siteData.siteName,
           "• 제목: " + reqItem.title,
           "• 발송 대상: " + totalScans + "명 (차감: " + cost.toLocaleString() + "원, VAT 별도)",
-          "• 본부장: " + (siteData.directorName || "-") + " (" + (siteData.directorPhone || "-") + ")"
+          "▶ 30초 동영상 바로보기(수신함): " + inboxUrl
         ]);
         return res.status(200).json({ ok: true, dbSaved, smsOk, sentCount: totalScans, cost, data: siteData });
       }
