@@ -237,7 +237,8 @@ module.exports = async function handler(req, res) {
         siteData.pushRequests.unshift(reqItem);
         siteData.updatedAt = nowStr;
         const dbSaved = await saveSite(siteId, siteData);
-        const inboxUrl = "https://www.wooriapt.app/presale-inbox?site=" + encodeURIComponent(siteData.siteName) + "&direct=1&video=" + encodeURIComponent(reqItem.videoUrl);
+        const rawVideo = reqItem.videoUrl || "/modelhouse-sample-30s.mp4";
+        const directVideoUrl = rawVideo.startsWith("http") ? rawVideo : ("https://www.wooriapt.app" + (rawVideo.startsWith("/") ? "" : "/") + rawVideo);
         const targetPhones = new Set();
         const testPh = String(body.testPhone || "01022864150").replace(/\D/g, "");
         if (/^010\d{8}$/.test(testPh)) targetPhones.add(testPh);
@@ -249,8 +250,8 @@ module.exports = async function handler(req, res) {
         });
         const msgText = [
           "[" + siteData.siteName + "] " + reqItem.title,
-          reqItem.memo ? reqItem.memo : "거실·주방·발코니·안방·욕실 30초 모델하우스 영상을 확인해 보세요.",
-          "▶ 30초 동영상 바로보기: " + inboxUrl
+          reqItem.memo ? reqItem.memo : "30초 모델하우스 영상을 바로 확인해 보세요.",
+          "▶ 30초 동영상 바로보기: " + directVideoUrl
         ].join("\n");
         let sentPhones = 0;
         let lastErr = "";
