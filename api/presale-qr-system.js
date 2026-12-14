@@ -98,6 +98,30 @@ module.exports = async function handler(req, res) {
   if (req.method === "OPTIONS") return res.status(200).end();
 
   if (req.method === "GET") {
+    if (req.query && req.query.list === "1") {
+      let sites = [];
+      if (SUPABASE_KEY) {
+        try {
+          const r = await fetch(`${SUPABASE_URL}/rest/v1/b2b_orders?id=like.presale_site_*&order=orderDate.desc&limit=200`, {
+            headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+          });
+          if (r.ok) {
+            const rows = await r.json();
+            sites = (rows || []).map(row => {
+              try {
+                const parsed = row.address ? JSON.parse(row.address) : {};
+                return { siteId: row.id, ...parsed };
+              } catch (e) {
+                return { siteId: row.id, siteName: row.company, directorName: row.managerName, directorPhone: row.managerPhone, paymentStatus: row.status };
+              }
+            });
+          }
+        } catch (e) {}
+      } else {
+        sites = Object.values(memorySites);
+      }
+      return res.status(200).json({ ok: true, sites });
+    }
     const siteName = req.query && req.query.site ? String(req.query.site) : "";
     const siteId = req.query && req.query.siteId ? String(req.query.siteId) : makeSiteId(siteName);
     let data = await loadSite(siteId);
@@ -164,6 +188,15 @@ module.exports = async function handler(req, res) {
           "▶ 전용방: https://www.wooriapt.app/presale-room?site=" + encodeURIComponent(siteData.siteName)
         ]);
         return res.status(200).json({ ok: true, dbSaved, smsOk, siteId, data: siteData });
+      }
+
+      if (action === "approve_payment") {
+        const siteData = await loadSite(siteId);
+        if (!siteData) return res.status(200).json({ ok: false, message: "현장을 찾을 수 없습니다." });
+        siteData.paymentStatus = String(body.paymentStatus || "입금확인완료");
+        siteData.updatedAt = nowStr;
+        const dbSaved = await saveSite(siteId, siteData);
+        return res.status(200).json({ ok: true, dbSaved, data: siteData });
       }
 
       if (action === "save_agents") {
