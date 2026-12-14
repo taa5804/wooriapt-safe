@@ -2180,15 +2180,14 @@ html, body {
   </div>
 </div>
 
-<!-- 🎬 30초 모델하우스 동영상 & 웹푸시+수신함 샘플 모달 -->
+<!-- 🎬 30초 모델하우스 동영상 샘플 모달 -->
 <div id="sampleVideoModal" class="modal-overlay-generic" onclick="if(event.target===this)closeSampleVideoModal()">
-  <div class="modal-card-box" style="max-width:460px;">
-    <div class="modal-card-header">
-      <h3>🎬 30초 모델하우스 영상 &amp; 웹푸시·수신함 샘플</h3>
+  <div class="modal-card-box" style="max-width:420px; background:#000; border:none;">
+    <div style="display:flex; justify-content:flex-end; padding:6px 8px; background:#000;">
       <button type="button" class="btn-close-modal" onclick="closeSampleVideoModal()">✕</button>
     </div>
     <div class="modal-card-body" style="background:#000; padding:0;">
-      <video id="sampleModelhouseVid" src="/modelhouse-sample-30s.mp4" controls playsinline style="width:100%; display:block; background:#000;"></video>
+      <video id="sampleModelhouseVid" src="/modelhouse-sample-30s.mp4?v=2" controls playsinline style="width:100%; display:block; background:#000;"></video>
     </div>
   </div>
 </div>
