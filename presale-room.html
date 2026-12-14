@@ -144,7 +144,7 @@
         </div>
         <input class="inp" data-idx="${idx}" data-field="name" value="${a.name || ''}" placeholder="사원 성함" />
         <input class="inp" data-idx="${idx}" data-field="phone" value="${a.phone || ''}" placeholder="사원 휴대폰 (010)" />
-        <div style="background:#0f2542; border:1px solid rgba(56,189,248,0.35); border-radius:8px; padding:8px; margin-bottom:6px;">
+        <div style="background:#0f2542; border:1px solid rgba(56,189,248,0.35); border-radius:8px; padding:8px;">
           <div style="font-size:11px; font-weight:800; color:#38bdf8; margin-bottom:5px;">실물 QR 코드 번호 등록 (예: 0001 - 0100)</div>
           <div style="display:flex; align-items:center; gap:5px;">
             <input id="qrStart_${idx}" class="inp" style="margin:0; width:70px; text-align:center; padding:6px 4px;" value="${sVal}" placeholder="0001" />
@@ -152,9 +152,6 @@
             <input id="qrEnd_${idx}" class="inp" style="margin:0; width:70px; text-align:center; padding:6px 4px;" value="${eVal}" placeholder="0100" />
             <button type="button" class="btn-sm" style="flex:1; padding:7px 6px; background:#2563eb;" onclick="registerRoomQr(${idx})">QR코드 등록</button>
           </div>
-        </div>
-        <div style="display:flex; justify-content:flex-end;">
-          <a class="btn-sm" style="background:#059669;" href="/presale-inbox?site=${encodeURIComponent(siteName)}&agent=${a.code}" target="_blank">수신함 체험 ›</a>
         </div>
       </div>
     `;
