@@ -160,7 +160,7 @@
           </div>
         </div>
         <div style="display:flex; gap:6px;">
-          <button type="button" class="btn-sm" style="flex:1; background:#334155;" onclick="saveAgents()">담당자 저장</button>
+          <button type="button" class="btn-sm" style="flex:1; background:#334155;" onclick="saveSingleRoom(${idx})">담당자 저장</button>
           <button type="button" class="btn-sm" style="flex:1; background:#059669;" onclick="openRoomLeads(${a.code})">고객명단</button>
         </div>
       </div>`;
@@ -227,6 +227,21 @@
     const j = await res.json();
     render();
     alert(j.ok ? "✅ 방 " + siteData.agents[idx].code + "번 QR 코드 [" + s + " - " + e + "] 등록 완료!" : "오류 발생");
+  };
+
+  window.saveSingleRoom = async function(idx) {
+    if (!siteData || !siteData.agents[idx]) return;
+    const nameEl = document.querySelector(`#agentGrid input[data-idx="${idx}"][data-field="name"]`);
+    const phoneEl = document.querySelector(`#agentGrid input[data-idx="${idx}"][data-field="phone"]`);
+    if (nameEl) siteData.agents[idx].name = nameEl.value.trim();
+    if (phoneEl) siteData.agents[idx].phone = phoneEl.value.trim();
+    const res = await fetch("/api/presale-qr-system", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "save_agents", siteName, agents: siteData.agents })
+    });
+    const j = await res.json();
+    alert(j.ok ? "✅ 방 " + siteData.agents[idx].code + "번 담당자(" + (siteData.agents[idx].name || "미배정") + ")가 저장되었습니다." : "저장 오류");
   };
 
   window.saveAgents = async function() {
