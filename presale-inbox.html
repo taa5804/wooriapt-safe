@@ -54,7 +54,6 @@
     <video id="modelhouseVideo" src="/modelhouse-sample-30s.mp4" controls playsinline preload="metadata"></video>
 
     <h2 style="font-size:16px; font-weight:900; color:#fde047; margin:6px 0 10px;">📅 모델하우스 방문 · 예약 상담 신청</h2>
-    <input id="custName" class="inp" placeholder="성함 (예: 김철수)" />
     <input id="custPhone" class="inp" type="tel" placeholder="휴대폰 번호 (010-0000-0000)" />
     <input id="visitDate" class="inp" type="date" />
     <input id="carNumber" class="inp" placeholder="(선택) 안심주차 등록 차량번호 (예: 12가 3456)" />
@@ -93,18 +92,17 @@
   };
 
   window.submitLead = async function() {
-    const customerName = document.getElementById("custName").value.trim();
     const customerPhone = document.getElementById("custPhone").value.trim();
     const visitDate = document.getElementById("visitDate").value || "빠른상담희망";
     const carNumber = document.getElementById("carNumber").value.trim();
-    if (!customerName || !customerPhone) {
-      alert("성함과 휴대폰 번호를 입력해 주세요.");
+    if (!customerPhone) {
+      alert("휴대폰 번호를 입력해 주세요.");
       return;
     }
     const res = await fetch("/api/presale-qr-system", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "submit_lead", siteName, agent: agentNo, customerName, customerPhone, visitDate, carNumber })
+      body: JSON.stringify({ action: "submit_lead", siteName, agent: agentNo, customerPhone, visitDate, carNumber })
     });
     const j = await res.json();
     if (j.ok) {

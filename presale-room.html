@@ -105,9 +105,9 @@
 <!-- 방별 고객명단 모달 -->
 <div id="leadsModal" class="modal-wrap" onclick="if(event.target===this)this.classList.remove('active')">
   <div class="modal-box">
-    <h3 id="leadsModalTitle" style="font-size:16px; font-weight:900; margin-bottom:8px;">📅 방문·예약 상담 고객명단</h3>
+    <h3 id="leadsModalTitle" style="font-size:16px; font-weight:900; margin-bottom:8px;">📋 등록 고객명단</h3>
     <table>
-      <thead><tr><th>접수시각</th><th>고객명</th><th>연락처</th><th>방문희망</th></tr></thead>
+      <thead><tr><th>등록시각</th><th>휴대폰 번호</th><th>비고(방문희망/차량)</th></tr></thead>
       <tbody id="leadsModalBody"></tbody>
     </table>
     <button type="button" class="btn-back" style="width:100%; margin-top:12px;" onclick="document.getElementById('leadsModal').classList.remove('active')">닫기</button>
@@ -246,10 +246,10 @@
 
   window.openRoomLeads = function(code) {
     const list = (siteData && siteData.leads ? siteData.leads : []).filter(l => Number(l.agentNo) === code);
-    document.getElementById("leadsModalTitle").textContent = "📅 방 " + code + "번 예약 상담 고객명단 (" + list.length + "건)";
+    document.getElementById("leadsModalTitle").textContent = "📋 방 " + code + "번 고객명단 (총 " + list.length + "명)";
     document.getElementById("leadsModalBody").innerHTML = list.length ? list.map(l =>
-      `<tr><td>${l.date}</td><td>${l.customerName}</td><td>${l.customerPhone}</td><td>${l.visitDate}</td></tr>`
-    ).join("") : `<tr><td colspan="4" style="color:#64748b;">접수된 고객이 없습니다.</td></tr>`;
+      `<tr><td>${l.date}</td><td style="font-weight:800; color:#0052A4;">${l.customerPhone}</td><td>${l.visitDate || '-'}</td></tr>`
+    ).join("") : `<tr><td colspan="3" style="color:#64748b;">등록된 고객이 없습니다.</td></tr>`;
     document.getElementById("leadsModal").classList.add("active");
   };
 
