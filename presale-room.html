@@ -3,103 +3,114 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>우리아파트 분양사 전용 방 (25사원 QR · 웹푸시 요청 · 예약상담 DB)</title>
+<title>우리아파트 분양사 전용 관리실 (본부장 일괄 충전·웹푸시 &amp; 25개 방)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; background: #071426; color: #f8fafc; line-height: 1.5; }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 60px; }
-  .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
-  .btn-back { background: rgba(255,255,255,0.1); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.2); padding: 8px 14px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 800; }
-  .hero { background: linear-gradient(135deg, #0b223f, #112d52); border: 1.5px solid rgba(214,178,110,0.45); border-radius: 16px; padding: 20px; margin-bottom: 18px; }
-  .hero h1 { font-size: 22px; color: #fde047; margin-bottom: 6px; }
-  .hero p { font-size: 13.5px; color: #cbd5e1; }
-  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 14px; }
-  .kpi { background: rgba(7,20,38,0.75); border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 12px; }
-  .kpi .lbl { font-size: 11.5px; color: #94a3b8; font-weight: 700; }
-  .kpi .val { font-size: 19px; font-weight: 900; color: #fff; margin-top: 4px; }
-  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-  .tab-btn { background: #0f2542; color: #cbd5e1; border: 1px solid rgba(255,255,255,0.15); padding: 10px 16px; border-radius: 10px; font-size: 13.5px; font-weight: 800; cursor: pointer; }
-  .tab-btn.active { background: #2563eb; color: #fff; border-color: #60a5fa; }
-  .panel { display: none; background: #0b1f38; border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 18px; }
-  .panel.active { display: block; }
-  .agent-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-top: 12px; }
-  .agent-card { background: #071426; border: 1px solid rgba(214,178,110,0.3); border-radius: 10px; padding: 11px; }
-  .agent-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px; font-weight: 900; color: #fde047; }
-  .inp { width: 100%; background: #0f2542; border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 7px 10px; border-radius: 7px; font-size: 12.5px; margin-bottom: 6px; }
-  .btn-sm { background: #1d4ed8; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 800; cursor: pointer; text-decoration: none; display: inline-block; }
-  .btn-primary { background: linear-gradient(135deg, #059669, #047857); color: #fff; border: none; padding: 12px 18px; border-radius: 10px; font-size: 14px; font-weight: 900; cursor: pointer; }
-  table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 12.5px; }
-  th, td { border-bottom: 1px solid rgba(255,255,255,0.1); padding: 10px 8px; text-align: left; }
-  th { color: #fde047; font-weight: 800; }
-  .qr-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 9999; align-items: center; justify-content: center; padding: 16px; }
-  .qr-modal.active { display: flex; }
-  .qr-box { background: #fff; color: #0f172a; border-radius: 16px; padding: 22px; max-width: 360px; width: 100%; text-align: center; }
+  body { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; background: #f1f5f9; color: #0f172a; line-height: 1.5; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 16px 14px 60px; }
+  .topbar { position: sticky; top: 0; z-index: 100; background: rgba(255,255,255,0.95); backdrop-filter: blur(8px); padding: 10px 14px; border-radius: 12px; border: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .btn-back { background: #f8fafc; color: #0f172a; border: 1px solid #cbd5e1; padding: 7px 13px; border-radius: 8px; text-decoration: none; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+  .hero { background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 16px; padding: 18px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(15,23,42,0.04); }
+  .hero h1 { font-size: 20px; color: #0052A4; font-weight: 900; margin-bottom: 4px; }
+  .hero p { font-size: 13px; color: #475569; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 12px; }
+  .kpi { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; }
+  .kpi .lbl { font-size: 11.5px; color: #64748b; font-weight: 700; }
+  .kpi .val { font-size: 19px; font-weight: 900; color: #0f172a; margin-top: 3px; }
+  .bulk-panel { background: #ffffff; border: 2px solid #0052A4; border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+  .bulk-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-top: 10px; }
+  .inp { width: 100%; background: #ffffff; border: 1.5px solid #cbd5e1; color: #0f172a; padding: 8px 10px; border-radius: 8px; font-size: 12.5px; margin-bottom: 6px; }
+  .btn-charge { background: #059669; color: #fff; border: none; padding: 10px 16px; border-radius: 9px; font-size: 13.5px; font-weight: 900; cursor: pointer; }
+  .btn-push { background: #0052A4; color: #fff; border: none; padding: 10px 16px; border-radius: 9px; font-size: 13.5px; font-weight: 900; cursor: pointer; }
+  .rooms-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin: 14px 0 10px; }
+  .agent-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+  .agent-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; }
+  .agent-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .room-badge { background: #eff6ff; color: #0052A4; font-size: 12.5px; font-weight: 900; padding: 3px 9px; border-radius: 7px; }
+  .db-pill { background: #ecfdf5; color: #047857; font-size: 12.5px; font-weight: 900; padding: 3px 9px; border-radius: 7px; }
+  .qr-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 9px; margin: 6px 0 8px; }
+  .btn-sm { background: #0052A4; color: #fff; border: none; padding: 7px 10px; border-radius: 7px; font-size: 12px; font-weight: 800; cursor: pointer; }
+  .modal-wrap { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 9999; align-items: center; justify-content: center; padding: 16px; }
+  .modal-wrap.active { display: flex; }
+  .modal-box { background: #fff; border-radius: 16px; padding: 20px; max-width: 520px; width: 100%; max-height: 85vh; overflow-y: auto; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12.5px; }
+  th, td { border-bottom: 1px solid #e2e8f0; padding: 8px 6px; text-align: left; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="topbar" style="position:sticky; top:0; z-index:100; background:rgba(7,20,38,0.94); backdrop-filter:blur(8px); padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.1);">
-    <button type="button" class="btn-back" style="cursor:pointer;" onclick="if(history.length>1){history.back();}else{location.href='/presale-matcher';}">← 뒤로가기</button>
+  <div class="topbar">
+    <button type="button" class="btn-back" onclick="if(history.length>1){history.back();}else{location.href='/presale-matcher';}">← 뒤로가기</button>
     <a href="/presale-matcher" class="btn-back">🏠 분양 분석기 목록</a>
   </div>
 
   <div class="hero">
-    <h1 id="siteTitle">🏢 분양 현장 전용 방</h1>
-    <p id="siteSub">사원 25명 고유 QR 코드 추적, 30초 동영상 웹푸시+수신함 발송 요청, 방문 예약 고객 DB를 한눈에 관리합니다.</p>
+    <h1 id="siteTitle">🏢 분양 현장 전용 관리실</h1>
+    <p>본부장님이 일괄 충전·일괄 웹푸시만 관리하고, 아래 25개 방에는 담당 사원과 실물 QR 일련번호만 등록하면 됩니다.</p>
     <div class="kpi-grid">
-      <div class="kpi"><div class="lbl">신청 QR 수량 / 금액</div><div class="val" id="kpiQty">500장 (500,000원)</div></div>
-      <div class="kpi"><div class="lbl">발급 사원 코드</div><div class="val">25개 (전담 추적)</div></div>
-      <div class="kpi"><div class="lbl">누적 차주 QR 등록</div><div class="val" id="kpiScans">0명</div></div>
-      <div class="kpi"><div class="lbl">방문·예약 상담</div><div class="val" id="kpiLeads">0건</div></div>
+      <div class="kpi"><div class="lbl">신청 QR 수량</div><div class="val" id="kpiQty">500장</div></div>
+      <div class="kpi"><div class="lbl">누적 등록 차주 DB</div><div class="val" id="kpiScans" style="color:#059669;">0명</div></div>
+      <div class="kpi"><div class="lbl">본부장 웹푸시 일괄 잔액 (800원/건)</div><div class="val" id="kpiWallet" style="color:#0052A4;">0원 (0건)</div></div>
+      <div class="kpi"><div class="lbl">방문·예약 상담 접수</div><div class="val" id="kpiLeads">0건</div></div>
     </div>
   </div>
 
-  <div class="tabs">
-    <button type="button" class="tab-btn active" onclick="switchTab('agents', this)">👥 사원 코드 25개 관리 & QR</button>
-    <button type="button" class="tab-btn" onclick="switchTab('push', this)">📢 30초 동영상 웹푸시 발송 요청 (800원)</button>
-    <button type="button" class="tab-btn" onclick="switchTab('leads', this)">📅 방문·예약 상담 고객 DB</button>
-  </div>
-
-  <!-- 탭 1: 25개 사원 방 (안심보험 방식: 실물 카드 번호 입력 · 배정 관리, QR 팝업 없음) -->
-  <div id="tab-agents" class="panel active">
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+  <!-- 본부장 일괄 충전 + 일괄 웹푸시 발송 센터 -->
+  <div class="bulk-panel">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
       <div>
-        <h2 style="font-size:16px; color:#fff;">👥 사원 25개 전용 관리실 (방 1번 ~ 방 25번)</h2>
-        <p style="font-size:12px; color:#94a3b8;">각 방마다 담당 사원 정보와 배송받은 실물 QR 카드 번호 범위(예: 1~20, 21~40)를 입력하여 등록하고 누적 관리합니다.</p>
+        <div style="font-size:16px; font-weight:900; color:#0052A4;">📢 본부장 일괄 충전 &amp; 30초 동영상 웹푸시 발송</div>
+        <div style="font-size:12px; color:#64748b;">사원별로 따로 충전·발송하지 않고 본부장이 일괄 충전 후 전체 등록 차주에게 한 번에 발송합니다. (건당 800원, VAT 별도)</div>
       </div>
-      <button type="button" class="btn-primary" onclick="saveAgents()">💾 25개 방 배정 저장하기</button>
+      <button type="button" class="btn-charge" onclick="openChargeModal()">⚡ 본부장 일괄 충전하기</button>
     </div>
-    <div id="agentGrid" class="agent-grid"></div>
+
+    <input id="pushTitle" class="inp" value="신축 모델하우스 30초 투어 & 특별 혜택 안내" placeholder="웹푸시 제목" />
+    <textarea id="pushMemo" class="inp" rows="2" placeholder="전달 메모 / 희망 발송일시 (예: 목요일 오후 5시 발송 요청)"></textarea>
+    <div class="bulk-row">
+      <span style="font-size:12.5px; color:#334155;">발송 대상: <b id="pushTargetText">전체 등록 차주 0명</b> (건당 800원, VAT 별도)</span>
+      <button type="button" class="btn-push" onclick="requestBulkPush()">🚀 전체 등록 차주에게 일괄 웹푸시 요청</button>
+    </div>
   </div>
 
-  <!-- 탭 2: 웹푸시 발송 요청 -->
-  <div id="tab-push" class="panel">
-    <h2 style="font-size:16px; color:#fff; margin-bottom:6px;">30초 모델하우스 동영상 웹푸시 + 전용 수신함 발송 요청</h2>
-    <p style="font-size:12.5px; color:#cbd5e1; margin-bottom:14px;">
-      본부장님이 직접 발송하지 않고, 아래에서 발송 요청을 넣으시면 본사(플랫폼)에서 30초 영상·수신함 검수 후 일괄 발송해 드립니다. (건당 800원)
-    </p>
-    <div style="background:#071426; border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:14px; max-width:560px;">
-      <label style="font-size:12px; color:#fde047; font-weight:800; display:block; margin-bottom:4px;">발송 제목 (차주 알림 배너)</label>
-      <input id="pushTitle" class="inp" value="신축 모델하우스 30초 투어 & 특별 조건 안내" />
-      <label style="font-size:12px; color:#fde047; font-weight:800; display:block; margin:8px 0 4px;">전달 메모 / 희망 발송일시</label>
-      <textarea id="pushMemo" class="inp" rows="3" placeholder="예: 이번 주 목요일 오후 5시 발송 요청 / 잔여 로얄층 혜택 강조"></textarea>
-      <button type="button" class="btn-primary" onclick="requestPush()">🚀 본사에 웹푸시 + 수신함 발송 요청하기</button>
+  <!-- 25개 사원 방 (안심보험 형태: 충전/웹푸시 없이 담당자 + QR번호 등록 + 등록수량 + 고객명단만) -->
+  <div class="rooms-header">
+    <div>
+      <h2 style="font-size:17px; font-weight:900;">👥 사원 25개 전용 관리실 (방 1번 ~ 방 25번)</h2>
+      <div style="font-size:12px; color:#64748b;">각 방에 담당 사원과 실물 QR 카드 번호(예: 0001 - 0100)를 입력해 등록 수량만 관리합니다.</div>
     </div>
-    <h3 style="font-size:14px; color:#fde047; margin-top:20px;">발송 요청 내역</h3>
-    <table>
-      <thead><tr><th>요청시각</th><th>제목</th><th>메모</th><th>상태</th></tr></thead>
-      <tbody id="pushTable"></tbody>
-    </table>
+    <button type="button" class="btn-charge" onclick="saveAgents()">💾 25개 방 일괄 저장</button>
   </div>
 
-  <!-- 탭 3: 예약 상담 DB -->
-  <div id="tab-leads" class="panel">
-    <h2 style="font-size:16px; color:#fff; margin-bottom:6px;">30초 영상·수신함 경유 방문 예약 고객 DB</h2>
-    <p style="font-size:12.5px; color:#94a3b8;">어느 사원의 QR 코드에서 유입되었는지 자동 기록되어 사원 MGM 정산 분쟁이 없습니다.</p>
+  <div id="agentGrid" class="agent-grid"></div>
+</div>
+
+<!-- 일괄 충전 모달 -->
+<div id="chargeModal" class="modal-wrap" onclick="if(event.target===this)this.classList.remove('active')">
+  <div class="modal-box" style="max-width:400px;">
+    <h3 style="font-size:17px; font-weight:900; color:#059669; margin-bottom:8px;">⚡ 본부장 웹푸시 일괄 충전</h3>
+    <p style="font-size:12.5px; color:#475569; margin-bottom:12px;">동영상 웹푸시는 건당 800원(VAT 별도)이며, 본부장님 계정에서 일괄 차감됩니다.</p>
+    <select id="chargeAmountSel" class="inp">
+      <option value="400000">400,000원 충전 (500건 · VAT 별도)</option>
+      <option value="800000">800,000원 충전 (1,000건 · VAT 별도)</option>
+      <option value="1600000">1,600,000원 충전 (2,000건 · VAT 별도)</option>
+    </select>
+    <div style="display:flex; gap:8px; margin-top:10px;">
+      <button type="button" class="btn-charge" style="flex:1;" onclick="submitCharge()">충전 신청하기</button>
+      <button type="button" class="btn-back" onclick="document.getElementById('chargeModal').classList.remove('active')">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 방별 고객명단 모달 -->
+<div id="leadsModal" class="modal-wrap" onclick="if(event.target===this)this.classList.remove('active')">
+  <div class="modal-box">
+    <h3 id="leadsModalTitle" style="font-size:16px; font-weight:900; margin-bottom:8px;">📅 방문·예약 상담 고객명단</h3>
     <table>
-      <thead><tr><th>접수시각</th><th>담당사원</th><th>고객명</th><th>연락처</th><th>방문희망</th></tr></thead>
-      <tbody id="leadsTable"></tbody>
+      <thead><tr><th>접수시각</th><th>고객명</th><th>연락처</th><th>방문희망</th></tr></thead>
+      <tbody id="leadsModalBody"></tbody>
     </table>
+    <button type="button" class="btn-back" style="width:100%; margin-top:12px;" onclick="document.getElementById('leadsModal').classList.remove('active')">닫기</button>
   </div>
 </div>
 
@@ -107,25 +118,22 @@
 (function(){
   const params = new URLSearchParams(location.search);
   const siteName = params.get("site") || "목동윤슬자이(오피스텔)";
-  document.getElementById("siteTitle").textContent = "🏢 " + siteName + " 전용 방";
+  document.getElementById("siteTitle").textContent = "🏢 " + siteName + " 전용 관리실";
   let siteData = null;
-
-  window.switchTab = function(name, btn) {
-    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-    btn.classList.add("active");
-    document.getElementById("tab-" + name).classList.add("active");
-  };
 
   function render() {
     if (!siteData) return;
     const qty = siteData.qty || 500;
-    document.getElementById("kpiQty").textContent = qty.toLocaleString() + "장 (" + (qty * 1000).toLocaleString() + "원)";
     const agents = siteData.agents || [];
     const totalScans = agents.reduce((s, a) => s + (a.scans || 0), 0);
     const leads = siteData.leads || [];
+    const wallet = siteData.walletBalance || 0;
+
+    document.getElementById("kpiQty").textContent = qty.toLocaleString() + "장";
     document.getElementById("kpiScans").textContent = totalScans + "명";
+    document.getElementById("kpiWallet").textContent = wallet.toLocaleString() + "원 (" + Math.floor(wallet / 800) + "건)";
     document.getElementById("kpiLeads").textContent = leads.length + "건";
+    document.getElementById("pushTargetText").textContent = "전체 등록 차주 " + totalScans + "명";
 
     const perAgent = qty === 1000 ? 40 : 20;
     document.getElementById("agentGrid").innerHTML = agents.map((a, idx) => {
@@ -133,39 +141,67 @@
       const defEnd = String(a.code * perAgent).padStart(4, "0");
       const sVal = a.startNo || defStart;
       const eVal = a.endNo || defEnd;
-      const assigned = (Number(eVal) >= Number(sVal) && Number(sVal) > 0) ? (Number(eVal) - Number(sVal) + 1) : perAgent;
       const scans = a.scans || 0;
-      const rate = assigned ? ((scans / assigned) * 100).toFixed(1) : "0.0";
       return `
       <div class="agent-card">
         <div class="agent-head">
-          <span>방 ${a.code}번 · ${sVal}~${eVal}</span>
-          <span style="color:#34d399;">등록 ${scans}명</span>
+          <span class="room-badge">방 ${a.code}번 · ${sVal}~${eVal}</span>
+          <span class="db-pill">등록 ${scans}명</span>
         </div>
         <input class="inp" data-idx="${idx}" data-field="name" value="${a.name || ''}" placeholder="사원 성함" />
-        <input class="inp" data-idx="${idx}" data-field="phone" value="${a.phone || ''}" placeholder="사원 휴대폰 (010)" />
-        <div style="background:#0f2542; border:1px solid rgba(56,189,248,0.35); border-radius:8px; padding:8px;">
-          <div style="font-size:11px; font-weight:800; color:#38bdf8; margin-bottom:5px;">실물 QR 코드 번호 등록 (예: 0001 - 0100)</div>
+        <input class="inp" data-idx="${idx}" data-field="phone" value="${a.phone || ''}" placeholder="사원 연락처 (010)" />
+        <div class="qr-box">
+          <div style="font-size:11px; font-weight:800; color:#0052A4; margin-bottom:5px;">QR 일련번호 등록 (예: 0001 - 0100)</div>
           <div style="display:flex; align-items:center; gap:5px;">
-            <input id="qrStart_${idx}" class="inp" style="margin:0; width:70px; text-align:center; padding:6px 4px;" value="${sVal}" placeholder="0001" />
-            <span style="color:#94a3b8; font-weight:800;">-</span>
-            <input id="qrEnd_${idx}" class="inp" style="margin:0; width:70px; text-align:center; padding:6px 4px;" value="${eVal}" placeholder="0100" />
-            <button type="button" class="btn-sm" style="flex:1; padding:7px 6px; background:#2563eb;" onclick="registerRoomQr(${idx})">QR코드 등록</button>
+            <input id="qrStart_${idx}" class="inp" style="margin:0; width:72px; text-align:center; padding:6px 4px;" value="${sVal}" placeholder="0001" />
+            <span style="color:#64748b; font-weight:800;">-</span>
+            <input id="qrEnd_${idx}" class="inp" style="margin:0; width:72px; text-align:center; padding:6px 4px;" value="${eVal}" placeholder="0100" />
+            <button type="button" class="btn-sm" style="flex:1;" onclick="registerRoomQr(${idx})">QR코드 등록</button>
           </div>
         </div>
-      </div>
-    `;
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn-sm" style="flex:1; background:#334155;" onclick="saveAgents()">담당자 저장</button>
+          <button type="button" class="btn-sm" style="flex:1; background:#059669;" onclick="openRoomLeads(${a.code})">고객명단</button>
+        </div>
+      </div>`;
     }).join("");
-
-    const pushes = siteData.pushRequests || [];
-    document.getElementById("pushTable").innerHTML = pushes.length ? pushes.map(p => `
-      <tr><td>${p.date}</td><td>${p.title}</td><td>${p.memo || '-'}</td><td style="color:#34d399; font-weight:800;">${p.status}</td></tr>
-    `).join("") : `<tr><td colspan="4" style="color:#94a3b8;">아직 발송 요청 내역이 없습니다.</td></tr>`;
-
-    document.getElementById("leadsTable").innerHTML = leads.length ? leads.map(l => `
-      <tr><td>${l.date}</td><td style="color:#fde047; font-weight:800;">#${l.agentNo} ${l.agentName}</td><td>${l.customerName}</td><td>${l.customerPhone}</td><td>${l.visitDate}</td></tr>
-    `).join("") : `<tr><td colspan="5" style="color:#94a3b8;">아직 접수된 방문 예약이 없습니다.</td></tr>`;
   }
+
+  window.openChargeModal = function() {
+    document.getElementById("chargeModal").classList.add("active");
+  };
+
+  window.submitCharge = async function() {
+    const amount = Number(document.getElementById("chargeAmountSel").value || 400000);
+    const res = await fetch("/api/presale-qr-system", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "charge_wallet", siteName, amount })
+    });
+    const j = await res.json();
+    document.getElementById("chargeModal").classList.remove("active");
+    if (j.ok && j.data) {
+      siteData = j.data;
+      render();
+      alert("✅ 본부장 일괄 충전(" + amount.toLocaleString() + "원, VAT 별도)이 반영되었습니다!");
+    }
+  };
+
+  window.requestBulkPush = async function() {
+    const title = document.getElementById("pushTitle").value.trim();
+    const memo = document.getElementById("pushMemo").value.trim();
+    const res = await fetch("/api/presale-qr-system", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "request_push", siteName, title, memo })
+    });
+    const j = await res.json();
+    if (j.ok && j.data) {
+      siteData = j.data;
+      render();
+      alert("✅ 전체 등록 차주 대상 일괄 웹푸시 발송 요청이 접수되었습니다!");
+    }
+  };
 
   window.registerRoomQr = async function(idx) {
     if (!siteData || !siteData.agents[idx]) return;
@@ -190,7 +226,7 @@
     });
     const j = await res.json();
     render();
-    alert(j.ok ? "✅ 방 " + siteData.agents[idx].code + "번 QR 코드 [" + s + " - " + e + "] 등록 완료!" : "등록 중 오류가 발생했습니다.");
+    alert(j.ok ? "✅ 방 " + siteData.agents[idx].code + "번 QR 코드 [" + s + " - " + e + "] 등록 완료!" : "오류 발생");
   };
 
   window.saveAgents = async function() {
@@ -205,31 +241,21 @@
       body: JSON.stringify({ action: "save_agents", siteName, agents: siteData.agents })
     });
     const j = await res.json();
-    alert(j.ok ? "✅ 25개 사원 코드 배정이 저장되었습니다." : "저장 중 오류가 발생했습니다.");
+    alert(j.ok ? "✅ 25개 방 정보가 저장되었습니다." : "저장 오류");
   };
 
-  window.requestPush = async function() {
-    const title = document.getElementById("pushTitle").value.trim();
-    const memo = document.getElementById("pushMemo").value.trim();
-    const res = await fetch("/api/presale-qr-system", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "request_push", siteName, title, memo })
-    });
-    const j = await res.json();
-    if (j.ok && j.data) {
-      siteData = j.data;
-      render();
-      alert("✅ 본사에 30초 동영상 웹푸시+수신함 발송 요청이 접수되었습니다! (대표님께 실시간 알림 전송)");
-    }
+  window.openRoomLeads = function(code) {
+    const list = (siteData && siteData.leads ? siteData.leads : []).filter(l => Number(l.agentNo) === code);
+    document.getElementById("leadsModalTitle").textContent = "📅 방 " + code + "번 예약 상담 고객명단 (" + list.length + "건)";
+    document.getElementById("leadsModalBody").innerHTML = list.length ? list.map(l =>
+      `<tr><td>${l.date}</td><td>${l.customerName}</td><td>${l.customerPhone}</td><td>${l.visitDate}</td></tr>`
+    ).join("") : `<tr><td colspan="4" style="color:#64748b;">접수된 고객이 없습니다.</td></tr>`;
+    document.getElementById("leadsModal").classList.add("active");
   };
 
   fetch("/api/presale-qr-system?site=" + encodeURIComponent(siteName))
     .then(r => r.json())
-    .then(j => {
-      siteData = j.data;
-      render();
-    });
+    .then(j => { siteData = j.data; render(); });
 })();
 </script>
 </body>

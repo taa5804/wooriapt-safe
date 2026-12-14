@@ -181,6 +181,27 @@ module.exports = async function handler(req, res) {
         return res.status(200).json({ ok: true, dbSaved, data: siteData });
       }
 
+      if (action === "charge_wallet") {
+        const siteData = (await loadSite(siteId)) || {
+          siteId, siteName, builder: "", qty: 500, amount: 500000,
+          paymentMethod: "계좌이체", paymentStatus: "운영중",
+          directorName: "", directorPhone: "", deliveryAddress: "",
+          walletBalance: 0,
+          agents: default25Agents(), pushRequests: [], leads: []
+        };
+        const chargeAmt = Math.max(0, Number(body.amount || 0));
+        siteData.walletBalance = (siteData.walletBalance || 0) + chargeAmt;
+        siteData.updatedAt = nowStr;
+        const dbSaved = await saveSite(siteId, siteData);
+        const smsOk = await notifyCeoLms("[분양사 본부장 일괄충전]", [
+          "[우리아파트 분양사 본부장 웹푸시 일괄충전]",
+          "■ 현장: " + siteData.siteName,
+          "• 충전 금액: " + chargeAmt.toLocaleString() + "원 (현재 잔액: " + siteData.walletBalance.toLocaleString() + "원)",
+          "• 본부장: " + (siteData.directorName || "-") + " (" + (siteData.directorPhone || "-") + ")"
+        ]);
+        return res.status(200).json({ ok: true, dbSaved, smsOk, data: siteData });
+      }
+
       if (action === "request_push") {
         const siteData = (await loadSite(siteId)) || {
           siteId, siteName, builder: "", qty: 500, amount: 500000,
