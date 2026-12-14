@@ -237,7 +237,7 @@ module.exports = async function handler(req, res) {
         siteData.pushRequests.unshift(reqItem);
         siteData.updatedAt = nowStr;
         const dbSaved = await saveSite(siteId, siteData);
-        const inboxUrl = "https://www.wooriapt.app/presale-inbox?site=" + encodeURIComponent(siteData.siteName) + "&video=" + encodeURIComponent(reqItem.videoUrl);
+        const inboxUrl = "https://www.wooriapt.app/presale-inbox?site=" + encodeURIComponent(siteData.siteName) + "&direct=1&video=" + encodeURIComponent(reqItem.videoUrl);
         const targetPhones = new Set();
         const testPh = String(body.testPhone || "01022864150").replace(/\D/g, "");
         if (/^010\d{8}$/.test(testPh)) targetPhones.add(testPh);
