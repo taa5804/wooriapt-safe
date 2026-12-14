@@ -136,23 +136,31 @@
     document.getElementById("pushTargetText").textContent = "전체 등록 차주 " + totalScans + "명";
 
     const perAgent = qty === 1000 ? 40 : 20;
+    let totalIssuedAll = 0;
     document.getElementById("agentGrid").innerHTML = agents.map((a, idx) => {
       const defStart = String((a.code - 1) * perAgent + 1).padStart(4, "0");
       const defEnd = String(a.code * perAgent).padStart(4, "0");
       if (!Array.isArray(a.qrRanges) || a.qrRanges.length === 0) {
         a.qrRanges = [(a.startNo || defStart) + "-" + (a.endNo || defEnd)];
       }
-      const rangesHtml = a.qrRanges.map((rg, rIdx) => `
+      let roomIssued = 0;
+      const rangesHtml = a.qrRanges.map((rg, rIdx) => {
+        const parts = String(rg).split("-");
+        const cnt = (parts.length === 2 && Number(parts[1]) >= Number(parts[0])) ? (Number(parts[1]) - Number(parts[0]) + 1) : 0;
+        roomIssued += cnt;
+        return `
         <span style="display:inline-flex; align-items:center; gap:4px; background:#eff6ff; border:1px solid #bfdbfe; color:#1d4ed8; font-size:11px; font-weight:800; padding:2px 7px; border-radius:6px; margin:2px 3px 2px 0;">
-          ${rIdx + 1}차: ${rg}
+          ${rIdx + 1}차: ${rg} (${cnt}장)
           ${a.qrRanges.length > 1 ? `<button type="button" onclick="removeRoomQr(${idx}, ${rIdx})" style="border:none; background:none; color:#dc2626; font-weight:900; cursor:pointer; font-size:11px;">×</button>` : ''}
         </span>
-      `).join("");
+      `;
+      }).join("");
+      totalIssuedAll += roomIssued;
       const scans = a.scans || 0;
       return `
       <div class="agent-card">
         <div class="agent-head">
-          <span class="room-badge">방 ${a.code}번</span>
+          <span class="room-badge">방 ${a.code}번 · 총 ${roomIssued}장 발행</span>
           <span class="db-pill">등록 ${scans}명</span>
         </div>
         <div style="margin-bottom:6px; line-height:1.4;">${rangesHtml}</div>
@@ -173,6 +181,7 @@
         </div>
       </div>`;
     }).join("");
+    document.getElementById("kpiQty").textContent = totalIssuedAll.toLocaleString() + "장 발행";
   }
 
   window.openChargeModal = function() {
