@@ -60,14 +60,14 @@
     <button type="button" class="tab-btn" onclick="switchTab('leads', this)">📅 방문·예약 상담 고객 DB</button>
   </div>
 
-  <!-- 탭 1: 25개 사원 코드 -->
+  <!-- 탭 1: 25개 사원 방 (안심보험 방식: 실물 카드 번호 입력 · 배정 관리, QR 팝업 없음) -->
   <div id="tab-agents" class="panel active">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
       <div>
-        <h2 style="font-size:16px; color:#fff;">사원 코드 25개 배정 및 실시간 등록 현황</h2>
-        <p style="font-size:12px; color:#94a3b8;">각 사원별 고유 QR로 등록된 고객이 30초 영상 보고 계약 시 사원 MGM이 100% 인정됩니다. (플랫폼 MGM 0원)</p>
+        <h2 style="font-size:16px; color:#fff;">👥 사원 25개 전용 관리실 (방 1번 ~ 방 25번)</h2>
+        <p style="font-size:12px; color:#94a3b8;">각 방마다 담당 사원 정보와 배송받은 실물 QR 카드 번호 범위(예: 1~20, 21~40)를 입력하여 등록하고 누적 관리합니다.</p>
       </div>
-      <button type="button" class="btn-primary" onclick="saveAgents()">💾 사원 배정 저장하기</button>
+      <button type="button" class="btn-primary" onclick="saveAgents()">💾 25개 방 배정 저장하기</button>
     </div>
     <div id="agentGrid" class="agent-grid"></div>
   </div>
@@ -103,17 +103,6 @@
   </div>
 </div>
 
-<div id="qrModal" class="qr-modal" onclick="if(event.target===this)this.classList.remove('active')">
-  <div class="qr-box">
-    <h3 id="qrModalTitle" style="font-size:16px; font-weight:900; margin-bottom:4px;">사원 전용 QR</h3>
-    <div id="qrCodeBadge" style="display:inline-block; background:#eff6ff; border:1.5px solid #2563eb; color:#1d4ed8; font-size:12.5px; font-weight:900; padding:4px 10px; border-radius:8px; margin-bottom:6px;">등록 코드 넘버: #01 (001~020번)</div>
-    <img id="qrModalImg" src="" alt="QR" style="width:210px; height:210px; margin:6px auto; display:block; border:1px solid #e2e8f0; border-radius:10px;" />
-    <p id="qrModalInfo" style="font-size:12px; color:#334155; font-weight:700; margin:6px 0;"></p>
-    <a id="qrOpenInbox" href="#" target="_blank" class="btn-sm" style="background:#059669; padding:8px 14px; font-size:12.5px;">📱 5초 등록·수신함 체험 열기</a>
-    <button type="button" onclick="document.getElementById('qrModal').classList.remove('active')" style="margin-top:10px; display:block; width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; background:#f8fafc; font-weight:800; cursor:pointer;">닫기</button>
-  </div>
-</div>
-
 <script>
 (function(){
   const params = new URLSearchParams(location.search);
@@ -140,20 +129,24 @@
 
     const perAgent = qty === 1000 ? 40 : 20;
     document.getElementById("agentGrid").innerHTML = agents.map((a, idx) => {
-      const startNo = String((a.code - 1) * perAgent + 1).padStart(3, "0");
-      const endNo = String(a.code * perAgent).padStart(3, "0");
-      const codeStr = "PS-" + String(a.code).padStart(2, "0");
+      const defStart = (a.code - 1) * perAgent + 1;
+      const defEnd = a.code * perAgent;
+      const cardRange = a.cardRange || (defStart + "~" + defEnd);
+      const scans = a.scans || 0;
+      const rate = perAgent ? ((scans / perAgent) * 100).toFixed(1) : "0.0";
       return `
       <div class="agent-card">
         <div class="agent-head">
-          <span>코드 ${codeStr} (#${startNo}~#${endNo})</span>
-          <span style="color:#34d399;">등록 ${a.scans || 0}명</span>
+          <span>방 ${a.code}번</span>
+          <span style="color:#34d399;">등록 ${scans}명 (${rate}%)</span>
         </div>
         <input class="inp" data-idx="${idx}" data-field="name" value="${a.name || ''}" placeholder="사원 성함" />
         <input class="inp" data-idx="${idx}" data-field="phone" value="${a.phone || ''}" placeholder="사원 휴대폰 (010)" />
-        <div style="display:flex; gap:6px; margin-top:4px;">
-          <button type="button" class="btn-sm" onclick="showAgentQr(${a.code})">QR 코드 보기</button>
-          <a class="btn-sm" style="background:#059669;" href="/presale-inbox?site=${encodeURIComponent(siteName)}&agent=${a.code}" target="_blank">등록화면 열기</a>
+        <label style="font-size:11px; color:#94a3b8; display:block; margin:2px 0 3px;">실물 QR 카드 번호 (예: 1~20)</label>
+        <input class="inp" data-idx="${idx}" data-field="cardRange" value="${cardRange}" placeholder="예: ${defStart}~${defEnd}" />
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
+          <span style="font-size:11px; color:#cbd5e1;">배정 ${perAgent}장</span>
+          <a class="btn-sm" style="background:#059669;" href="/presale-inbox?site=${encodeURIComponent(siteName)}&agent=${a.code}" target="_blank">수신함 체험 ›</a>
         </div>
       </div>
     `;
@@ -168,22 +161,6 @@
       <tr><td>${l.date}</td><td style="color:#fde047; font-weight:800;">#${l.agentNo} ${l.agentName}</td><td>${l.customerName}</td><td>${l.customerPhone}</td><td>${l.visitDate}</td></tr>
     `).join("") : `<tr><td colspan="5" style="color:#94a3b8;">아직 접수된 방문 예약이 없습니다.</td></tr>`;
   }
-
-  window.showAgentQr = function(code) {
-    const qty = (siteData && siteData.qty) || 500;
-    const perAgent = qty === 1000 ? 40 : 20;
-    const startNo = String((code - 1) * perAgent + 1).padStart(3, "0");
-    const endNo = String(code * perAgent).padStart(3, "0");
-    const codeStr = "PS-" + String(code).padStart(2, "0");
-    const ag = siteData && siteData.agents ? siteData.agents.find(a => a.code === code) : null;
-    const url = location.origin + "/presale-inbox?site=" + encodeURIComponent(siteName) + "&agent=" + code;
-    document.getElementById("qrModalTitle").textContent = siteName + " · " + (ag ? ag.name : ("사원 " + code));
-    document.getElementById("qrCodeBadge").textContent = "코드 등록 넘버: " + codeStr + " (카드 #" + startNo + " ~ #" + endNo + ")";
-    document.getElementById("qrModalImg").src = "https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=" + encodeURIComponent(url);
-    document.getElementById("qrModalInfo").textContent = "배정 수량: " + perAgent + "장 · 전용 추적 코드 " + codeStr;
-    document.getElementById("qrOpenInbox").href = url;
-    document.getElementById("qrModal").classList.add("active");
-  };
 
   window.saveAgents = async function() {
     document.querySelectorAll("#agentGrid input[data-idx]").forEach(el => {
