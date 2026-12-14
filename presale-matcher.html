@@ -2310,6 +2310,9 @@ window.submitDirectorQrOrder = async function(e) {
   }
 };
 window.openWooriTermsModal = function() { openSampleVideoModal(); };
+window.addEventListener("DOMContentLoaded", function() {
+  setTimeout(function() { openSampleVideoModal(); }, 150);
+});
 </script>
 </body>
 </html>
