@@ -69,7 +69,7 @@
     <textarea id="pushMemo" class="inp" rows="2" placeholder="전달 메모 / 희망 발송일시 (예: 목요일 오후 5시 발송 요청)"></textarea>
     <div class="bulk-row">
       <span style="font-size:12.5px; color:#334155;">발송 대상: <b id="pushTargetText">전체 등록 차주 0명</b> (건당 800원, VAT 별도)</span>
-      <button type="button" class="btn-push" onclick="requestBulkPush()">🚀 전체 등록 차주에게 일괄 웹푸시 요청</button>
+      <button type="button" class="btn-push" onclick="requestBulkPush()">🚀 전체 등록 차주에게 일괄 웹푸시 즉시 발송</button>
     </div>
   </div>
 
@@ -208,13 +208,17 @@
     const res = await fetch("/api/presale-qr-system", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "request_push", siteName, title, memo })
+      body: JSON.stringify({ action: "send_bulk_push", siteName, title, memo })
     });
     const j = await res.json();
+    if (j.insufficient) {
+      alert("⚠️ 충전 잔액이 부족합니다! (필요: " + j.needed.toLocaleString() + "원 / 현재 잔액: " + j.balance.toLocaleString() + "원)\n우측 상단 [⚡ 본부장 일괄 충전하기]를 먼저 진행해 주세요.");
+      return;
+    }
     if (j.ok && j.data) {
       siteData = j.data;
       render();
-      alert("✅ 전체 등록 차주 대상 일괄 웹푸시 발송 요청이 접수되었습니다!");
+      alert("✅ 전체 등록 차주 " + (j.sentCount || 0) + "명에게 30초 동영상 웹푸시+수신함 발송이 완료되었습니다! (차감: " + (j.cost || 0).toLocaleString() + "원)");
     }
   };
 

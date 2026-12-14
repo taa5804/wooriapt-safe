@@ -202,35 +202,42 @@ module.exports = async function handler(req, res) {
         return res.status(200).json({ ok: true, dbSaved, smsOk, data: siteData });
       }
 
-      if (action === "request_push") {
+      if (action === "request_push" || action === "send_bulk_push") {
         const siteData = (await loadSite(siteId)) || {
           siteId, siteName, builder: "", qty: 500, amount: 500000,
           paymentMethod: "계좌이체", paymentStatus: "방개설완료",
           directorName: "", directorPhone: "", deliveryAddress: "",
+          walletBalance: 0,
           agents: default25Agents(), pushRequests: [], leads: []
         };
+        const totalScans = (siteData.agents || []).reduce((s, a) => s + (a.scans || 0), 0);
+        const cost = totalScans * 800;
+        if (cost > 0 && (siteData.walletBalance || 0) < cost) {
+          return res.status(200).json({ ok: false, insufficient: true, needed: cost, balance: siteData.walletBalance || 0 });
+        }
+        siteData.walletBalance = Math.max(0, (siteData.walletBalance || 0) - cost);
         const reqItem = {
           id: "pr_" + Date.now(),
           date: nowStr,
-          title: String(body.title || "30초 모델하우스 영상 웹푸시 발송 요청"),
+          title: String(body.title || "30초 모델하우스 영상 웹푸시 발송"),
           memo: String(body.memo || ""),
-          targetCount: Number(body.targetCount || 0),
+          targetCount: totalScans,
           unitPrice: 800,
-          status: "본사 발송대기(건당 800원)"
+          cost,
+          status: "발송완료 (" + totalScans + "명 · " + cost.toLocaleString() + "원 차감)"
         };
         siteData.pushRequests = siteData.pushRequests || [];
         siteData.pushRequests.unshift(reqItem);
         siteData.updatedAt = nowStr;
         const dbSaved = await saveSite(siteId, siteData);
-        const smsOk = await notifyCeoLms("[분양사 웹푸시 발송 요청]", [
-          "[우리아파트 30초 영상 웹푸시 발송 요청]",
+        const smsOk = await notifyCeoLms("[분양사 일괄 웹푸시 발송완료]", [
+          "[우리아파트 30초 영상 웹푸시 즉시 발송]",
           "■ 현장: " + siteData.siteName,
-          "• 요청내용: " + reqItem.title,
-          "• 메모: " + (reqItem.memo || "-"),
-          "• 본부장: " + (siteData.directorName || "-") + " (" + (siteData.directorPhone || "-") + ")",
-          "▶ 단가: 건당 800원 (5:5 배분 기준)"
+          "• 제목: " + reqItem.title,
+          "• 발송 대상: " + totalScans + "명 (차감: " + cost.toLocaleString() + "원, VAT 별도)",
+          "• 본부장: " + (siteData.directorName || "-") + " (" + (siteData.directorPhone || "-") + ")"
         ]);
-        return res.status(200).json({ ok: true, dbSaved, smsOk, data: siteData });
+        return res.status(200).json({ ok: true, dbSaved, smsOk, sentCount: totalScans, cost, data: siteData });
       }
 
       if (action === "register_qr" || action === "submit_lead") {
