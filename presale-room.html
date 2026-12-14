@@ -79,7 +79,10 @@
       <h2 style="font-size:17px; font-weight:900;">👥 사원 25개 전용 관리실 (방 1번 ~ 방 25번)</h2>
       <div style="font-size:12px; color:#64748b;">각 방에 담당 사원과 실물 QR 카드 번호(예: 0001 - 0100)를 입력해 등록 수량만 관리합니다.</div>
     </div>
-    <button type="button" class="btn-charge" onclick="saveAgents()">💾 25개 방 일괄 저장</button>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button type="button" class="btn-charge" onclick="saveAgents()">💾 25개 방 일괄 저장</button>
+      <button type="button" onclick="resetAllRooms()" style="background:#fef2f2; color:#dc2626; border:1.5px solid #fca5a5; padding:10px 14px; border-radius:9px; font-size:13px; font-weight:900; cursor:pointer;">🔄 전체 초기화</button>
+    </div>
   </div>
 
   <div id="agentGrid" class="agent-grid"></div>
@@ -135,23 +138,18 @@
     document.getElementById("kpiLeads").textContent = leads.length + "건";
     document.getElementById("pushTargetText").textContent = "전체 등록 차주 " + totalScans + "명";
 
-    const perAgent = qty === 1000 ? 40 : 20;
     let totalIssuedAll = 0;
     document.getElementById("agentGrid").innerHTML = agents.map((a, idx) => {
-      const defStart = String((a.code - 1) * perAgent + 1).padStart(4, "0");
-      const defEnd = String(a.code * perAgent).padStart(4, "0");
-      if (!Array.isArray(a.qrRanges) || a.qrRanges.length === 0) {
-        a.qrRanges = [(a.startNo || defStart) + "-" + (a.endNo || defEnd)];
-      }
+      const ranges = Array.isArray(a.qrRanges) ? a.qrRanges : [];
       let roomIssued = 0;
-      const rangesHtml = a.qrRanges.map((rg, rIdx) => {
+      const rangesHtml = ranges.map((rg, rIdx) => {
         const parts = String(rg).split("-");
         const cnt = (parts.length === 2 && Number(parts[1]) >= Number(parts[0])) ? (Number(parts[1]) - Number(parts[0]) + 1) : 0;
         roomIssued += cnt;
         return `
         <span style="display:inline-flex; align-items:center; gap:4px; background:#eff6ff; border:1px solid #bfdbfe; color:#1d4ed8; font-size:11px; font-weight:800; padding:2px 7px; border-radius:6px; margin:2px 3px 2px 0;">
           ${rIdx + 1}차: ${rg} (${cnt}장)
-          ${a.qrRanges.length > 1 ? `<button type="button" onclick="removeRoomQr(${idx}, ${rIdx})" style="border:none; background:none; color:#dc2626; font-weight:900; cursor:pointer; font-size:11px;">×</button>` : ''}
+          <button type="button" onclick="removeRoomQr(${idx}, ${rIdx})" style="border:none; background:none; color:#dc2626; font-weight:900; cursor:pointer; font-size:11px;">×</button>
         </span>
       `;
       }).join("");
@@ -160,14 +158,14 @@
       return `
       <div class="agent-card">
         <div class="agent-head">
-          <span class="room-badge">방 ${a.code}번 · 총 ${roomIssued}장 발행</span>
+          <span class="room-badge">방 ${a.code}번 · 총 ${roomIssued}장</span>
           <span class="db-pill">등록 ${scans}명</span>
         </div>
-        <div style="margin-bottom:6px; line-height:1.4;">${rangesHtml}</div>
+        ${rangesHtml ? `<div style="margin-bottom:6px; line-height:1.4;">${rangesHtml}</div>` : ''}
         <input class="inp" data-idx="${idx}" data-field="name" value="${a.name || ''}" placeholder="사원 성함" />
         <input class="inp" data-idx="${idx}" data-field="phone" value="${a.phone || ''}" placeholder="사원 연락처 (010)" />
         <div class="qr-box">
-          <div style="font-size:11px; font-weight:800; color:#0052A4; margin-bottom:5px;">QR 일련번호 추가 등록 (기존 번호 유지)</div>
+          <div style="font-size:11px; font-weight:800; color:#0052A4; margin-bottom:5px;">QR 일련번호 등록 (예: 0001 - 0100)</div>
           <div style="display:flex; align-items:center; gap:5px;">
             <input id="qrStart_${idx}" class="inp" style="margin:0; width:72px; text-align:center; padding:6px 4px;" value="" placeholder="0001" />
             <span style="color:#64748b; font-weight:800;">-</span>
@@ -175,9 +173,10 @@
             <button type="button" class="btn-sm" style="flex:1;" onclick="registerRoomQr(${idx})">+ QR등록</button>
           </div>
         </div>
-        <div style="display:flex; gap:6px;">
+        <div style="display:flex; gap:5px;">
           <button type="button" class="btn-sm" style="flex:1; background:#334155;" onclick="saveSingleRoom(${idx})">담당자 저장</button>
           <button type="button" class="btn-sm" style="flex:1; background:#059669;" onclick="openRoomLeads(${a.code})">고객명단</button>
+          <button type="button" class="btn-sm" style="background:#fee2e2; color:#dc2626; border:1px solid #fca5a5;" onclick="resetRoom(${idx})">초기화</button>
         </div>
       </div>`;
     }).join("");
@@ -257,6 +256,30 @@
     if (!siteData || !siteData.agents[idx] || !Array.isArray(siteData.agents[idx].qrRanges)) return;
     siteData.agents[idx].qrRanges.splice(rIdx, 1);
     siteData.agents[idx].cardRange = siteData.agents[idx].qrRanges.join(", ");
+    await fetch("/api/presale-qr-system", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "save_agents", siteName, agents: siteData.agents })
+    });
+    render();
+  };
+
+  window.resetRoom = async function(idx) {
+    if (!siteData || !siteData.agents[idx]) return;
+    if (!confirm("방 " + siteData.agents[idx].code + "번의 담당자·QR 번호·등록 수량을 초기화하시겠습니까?")) return;
+    siteData.agents[idx] = { code: siteData.agents[idx].code, name: "", phone: "", qrRanges: [], scans: 0, leads: 0 };
+    await fetch("/api/presale-qr-system", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "save_agents", siteName, agents: siteData.agents })
+    });
+    render();
+  };
+
+  window.resetAllRooms = async function() {
+    if (!siteData || !Array.isArray(siteData.agents)) return;
+    if (!confirm("25개 방 전체의 담당자·QR 번호·등록 수량을 모두 초기화하시겠습니까?")) return;
+    siteData.agents = siteData.agents.map(a => ({ code: a.code, name: "", phone: "", qrRanges: [], scans: 0, leads: 0 }));
     await fetch("/api/presale-qr-system", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
