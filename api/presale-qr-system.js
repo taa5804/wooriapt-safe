@@ -98,6 +98,11 @@ module.exports = async function handler(req, res) {
   if (req.method === "OPTIONS") return res.status(200).end();
 
   if (req.method === "GET") {
+    if (req.query && req.query.sample_stats === "1") {
+      const statsId = "sample_stats_wooriapt";
+      const stats = (await loadSite(statsId)) || { views: 0, plays: 0, lastAt: "-", history: [] };
+      return res.status(200).json({ ok: true, stats });
+    }
     if (req.query && req.query.list === "1") {
       let sites = [];
       if (SUPABASE_KEY) {
@@ -153,6 +158,20 @@ module.exports = async function handler(req, res) {
       const siteName = String(body.siteName || "").trim();
       const siteId = String(body.siteId || makeSiteId(siteName));
       const nowStr = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 16).replace("T", " ");
+
+      if (action === "track_sample") {
+        const statsId = "sample_stats_wooriapt";
+        const stats = (await loadSite(statsId)) || { siteName: "30초샘플통계(우리아파트)", views: 0, plays: 0, lastAt: "-", history: [] };
+        const ev = body.event === "play" ? "play" : "view";
+        if (ev === "play") stats.plays = (stats.plays || 0) + 1;
+        else stats.views = (stats.views || 0) + 1;
+        stats.lastAt = nowStr;
+        stats.history = stats.history || [];
+        stats.history.unshift({ event: ev, page: String(body.page || ""), at: nowStr });
+        if (stats.history.length > 20) stats.history = stats.history.slice(0, 20);
+        await saveSite(statsId, stats);
+        return res.status(200).json({ ok: true, stats });
+      }
 
       if (action === "create_order") {
         const qty = Number(body.qty) === 1000 ? 1000 : 500;

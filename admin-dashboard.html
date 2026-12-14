@@ -2598,6 +2598,12 @@ h1{
     <a href="/presale-room" target="_blank" style="padding:9px 14px;border-radius:10px;border:1px solid #10b981;background:#ecfdf5;color:#065f46;font-weight:800;font-size:13px;">🏢 25개 방 관리실 열기</a>
   </div>
 
+  <!-- 0. 30초 샘플 링크 실시간 조회수 -->
+  <div id="sampleStatsBox" style="background:#fefce8;border:1.5px solid #fde047;border-radius:14px;padding:12px 14px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+    <div style="font-size:13.5px;font-weight:900;color:#854d0e;">🎬 30초 영상 샘플 누적 조회수</div>
+    <div id="sampleStatsText" style="font-size:13px;font-weight:800;color:#1e293b;">불러오는 중...</div>
+  </div>
+
   <!-- 1. 분양사 QR 발주 & 25개 방 개설 현황 -->
   <div style="background:#f8fafc;border:1px solid #dce5ec;border-radius:14px;padding:14px;margin-bottom:14px;">
     <h3 style="margin:0 0 8px;font-size:15px;color:#143b61;">1. 분양사 QR 발주 · 25개 방 개설 현황 (<span id="mgmStep1Count">0</span>건)</h3>
@@ -4272,6 +4278,12 @@ loadDashboardData();
     s1El.innerHTML = "서버에서 분양사 현황 불러오는 중...";
     s2El.innerHTML = "서버에서 웹푸시 발송 내역 불러오는 중...";
     try {
+      fetch("/api/presale-qr-system?sample_stats=1").then(function(sr){return sr.json();}).then(function(sd){
+        var stEl = document.getElementById("sampleStatsText");
+        if (stEl && sd && sd.ok && sd.stats) {
+          stEl.innerHTML = "링크 열람 <b style='color:#1d4ed8;'>" + (sd.stats.views||0) + "회</b> · 영상 재생 <b style='color:#047857;'>" + (sd.stats.plays||0) + "회</b> <span style='font-size:11.5px;color:#64748b;'>(최근: " + esc(sd.stats.lastAt||"-") + ")</span>";
+        }
+      }).catch(function(){});
       var r = await fetch("/api/presale-qr-system?list=1");
       var data = await r.json();
       if (!data.ok) throw new Error(data.message || "조회 오류");
