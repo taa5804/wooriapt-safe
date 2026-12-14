@@ -11,6 +11,18 @@
 </style>
 </head>
 <body>
-  <video src="/modelhouse-sample-30s.mp4?v=2" controls autoplay muted playsinline></video>
+  <video id="sv" src="/modelhouse-sample-30s.mp4?v=2" controls autoplay muted playsinline></video>
+<script>
+(function(){
+  try {
+    fetch('/api/presale-qr-system',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'track_sample',event:'view',page:location.pathname})}).catch(function(){});
+    var played=false, v=document.getElementById('sv');
+    if(v) v.addEventListener('play',function(){
+      if(played) return; played=true;
+      fetch('/api/presale-qr-system',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'track_sample',event:'play',page:location.pathname})}).catch(function(){});
+    });
+  } catch(e){}
+})();
+</script>
 </body>
 </html>
