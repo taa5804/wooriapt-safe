@@ -129,23 +129,31 @@
 
     const perAgent = qty === 1000 ? 40 : 20;
     document.getElementById("agentGrid").innerHTML = agents.map((a, idx) => {
-      const defStart = (a.code - 1) * perAgent + 1;
-      const defEnd = a.code * perAgent;
-      const cardRange = a.cardRange || (defStart + "~" + defEnd);
+      const defStart = String((a.code - 1) * perAgent + 1).padStart(4, "0");
+      const defEnd = String(a.code * perAgent).padStart(4, "0");
+      const sVal = a.startNo || defStart;
+      const eVal = a.endNo || defEnd;
+      const assigned = (Number(eVal) >= Number(sVal) && Number(sVal) > 0) ? (Number(eVal) - Number(sVal) + 1) : perAgent;
       const scans = a.scans || 0;
-      const rate = perAgent ? ((scans / perAgent) * 100).toFixed(1) : "0.0";
+      const rate = assigned ? ((scans / assigned) * 100).toFixed(1) : "0.0";
       return `
       <div class="agent-card">
         <div class="agent-head">
-          <span>방 ${a.code}번</span>
+          <span>방 ${a.code}번 · ${sVal}~${eVal} (${assigned}장)</span>
           <span style="color:#34d399;">등록 ${scans}명 (${rate}%)</span>
         </div>
         <input class="inp" data-idx="${idx}" data-field="name" value="${a.name || ''}" placeholder="사원 성함" />
         <input class="inp" data-idx="${idx}" data-field="phone" value="${a.phone || ''}" placeholder="사원 휴대폰 (010)" />
-        <label style="font-size:11px; color:#94a3b8; display:block; margin:2px 0 3px;">실물 QR 카드 번호 (예: 1~20)</label>
-        <input class="inp" data-idx="${idx}" data-field="cardRange" value="${cardRange}" placeholder="예: ${defStart}~${defEnd}" />
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
-          <span style="font-size:11px; color:#cbd5e1;">배정 ${perAgent}장</span>
+        <div style="background:#0f2542; border:1px solid rgba(56,189,248,0.35); border-radius:8px; padding:8px; margin-bottom:6px;">
+          <div style="font-size:11px; font-weight:800; color:#38bdf8; margin-bottom:5px;">실물 QR 코드 번호 등록 (예: 0001 - 0100)</div>
+          <div style="display:flex; align-items:center; gap:5px;">
+            <input id="qrStart_${idx}" class="inp" style="margin:0; width:70px; text-align:center; padding:6px 4px;" value="${sVal}" placeholder="0001" />
+            <span style="color:#94a3b8; font-weight:800;">-</span>
+            <input id="qrEnd_${idx}" class="inp" style="margin:0; width:70px; text-align:center; padding:6px 4px;" value="${eVal}" placeholder="0100" />
+            <button type="button" class="btn-sm" style="flex:1; padding:7px 6px; background:#2563eb;" onclick="registerRoomQr(${idx})">QR코드 등록</button>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end;">
           <a class="btn-sm" style="background:#059669;" href="/presale-inbox?site=${encodeURIComponent(siteName)}&agent=${a.code}" target="_blank">수신함 체험 ›</a>
         </div>
       </div>
@@ -161,6 +169,32 @@
       <tr><td>${l.date}</td><td style="color:#fde047; font-weight:800;">#${l.agentNo} ${l.agentName}</td><td>${l.customerName}</td><td>${l.customerPhone}</td><td>${l.visitDate}</td></tr>
     `).join("") : `<tr><td colspan="5" style="color:#94a3b8;">아직 접수된 방문 예약이 없습니다.</td></tr>`;
   }
+
+  window.registerRoomQr = async function(idx) {
+    if (!siteData || !siteData.agents[idx]) return;
+    const s = document.getElementById("qrStart_" + idx).value.trim().padStart(4, "0");
+    const e = document.getElementById("qrEnd_" + idx).value.trim().padStart(4, "0");
+    if (!s || !e || Number(e) < Number(s)) {
+      alert("올바른 QR 시작번호와 끝번호를 입력해 주세요. (예: 0001 - 0100)");
+      return;
+    }
+    siteData.agents[idx].startNo = s;
+    siteData.agents[idx].endNo = e;
+    siteData.agents[idx].cardRange = s + "-" + e;
+    document.querySelectorAll("#agentGrid input[data-idx]").forEach(el => {
+      const i = Number(el.dataset.idx);
+      const f = el.dataset.field;
+      if (siteData.agents[i]) siteData.agents[i][f] = el.value.trim();
+    });
+    const res = await fetch("/api/presale-qr-system", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "save_agents", siteName, agents: siteData.agents })
+    });
+    const j = await res.json();
+    render();
+    alert(j.ok ? "✅ 방 " + siteData.agents[idx].code + "번 QR 코드 [" + s + " - " + e + "] 등록 완료!" : "등록 중 오류가 발생했습니다.");
+  };
 
   window.saveAgents = async function() {
     document.querySelectorAll("#agentGrid input[data-idx]").forEach(el => {
