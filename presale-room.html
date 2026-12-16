@@ -48,9 +48,9 @@
     <h1 id="siteTitle">🏢 분양 현장 전용 관리실</h1>
     <p>본부장님이 일괄 충전·일괄 웹푸시만 관리하고, 아래 25개 방에는 담당 사원과 실물 QR 일련번호만 등록하면 됩니다.</p>
     <div class="kpi-grid">
-      <div class="kpi"><div class="lbl">신청 QR 수량</div><div class="val" id="kpiQty">500장</div></div>
+      <div class="kpi"><div class="lbl">신청 QR 수량</div><div class="val" id="kpiQty">1,000장</div></div>
       <div class="kpi"><div class="lbl">누적 등록 차주 DB</div><div class="val" id="kpiScans" style="color:#059669;">0명</div></div>
-      <div class="kpi"><div class="lbl">본부장 웹푸시 일괄 잔액 (800원/건)</div><div class="val" id="kpiWallet" style="color:#0052A4;">0원 (0건)</div></div>
+      <div class="kpi"><div class="lbl">본부장 웹푸시 일괄 잔액 (120원/건)</div><div class="val" id="kpiWallet" style="color:#0052A4;">0원 (0건)</div></div>
       <div class="kpi"><div class="lbl">방문·예약 상담 접수</div><div class="val" id="kpiLeads">0건</div></div>
     </div>
   </div>
@@ -60,7 +60,7 @@
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
       <div>
         <div style="font-size:16px; font-weight:900; color:#0052A4;">📢 본부장 일괄 충전 &amp; 30초 동영상 웹푸시 발송</div>
-        <div style="font-size:12px; color:#64748b;">사원별로 따로 충전·발송하지 않고 본부장이 일괄 충전 후 전체 등록 차주에게 한 번에 발송합니다. (건당 800원, VAT 별도)</div>
+        <div style="font-size:12px; color:#64748b;">사원별로 따로 충전·발송하지 않고 본부장이 일괄 충전 후 전체 등록 차주에게 한 번에 발송합니다. (건당 120원, VAT 별도)</div>
       </div>
       <button type="button" class="btn-charge" onclick="openChargeModal()">⚡ 본부장 일괄 충전하기</button>
     </div>
@@ -117,11 +117,11 @@
 <div id="chargeModal" class="modal-wrap" onclick="if(event.target===this)this.classList.remove('active')">
   <div class="modal-box" style="max-width:400px;">
     <h3 style="font-size:17px; font-weight:900; color:#059669; margin-bottom:8px;">⚡ 본부장 웹푸시 일괄 충전</h3>
-    <p style="font-size:12.5px; color:#475569; margin-bottom:12px;">동영상 웹푸시는 건당 800원(VAT 별도)이며, 본부장님 계정에서 일괄 차감됩니다.</p>
+    <p style="font-size:12.5px; color:#475569; margin-bottom:12px;">동영상 웹푸시는 건당 120원(VAT 별도)이며, 본부장님 계정에서 일괄 차감됩니다.</p>
     <select id="chargeAmountSel" class="inp">
-      <option value="400000">400,000원 충전 (500건 · VAT 별도)</option>
-      <option value="800000">800,000원 충전 (1,000건 · VAT 별도)</option>
-      <option value="1600000">1,600,000원 충전 (2,000건 · VAT 별도)</option>
+      <option value="120000">120,000원 충전 (1,000건 · VAT 별도)</option>
+      <option value="360000">360,000원 충전 (3,000건 · VAT 별도)</option>
+      <option value="600000">600,000원 충전 (5,000건 · VAT 별도)</option>
     </select>
     <div style="display:flex; gap:8px; margin-top:10px;">
       <button type="button" class="btn-charge" style="flex:1;" onclick="submitCharge()">충전 신청하기</button>
@@ -151,7 +151,7 @@
 
   function render() {
     if (!siteData) return;
-    const qty = siteData.qty || 500;
+    const qty = siteData.qty || 1000;
     const agents = siteData.agents || [];
     const totalScans = agents.reduce((s, a) => s + (a.scans || 0), 0);
     const leads = siteData.leads || [];
@@ -159,7 +159,7 @@
 
     document.getElementById("kpiQty").textContent = qty.toLocaleString() + "장";
     document.getElementById("kpiScans").textContent = totalScans + "명";
-    document.getElementById("kpiWallet").textContent = wallet.toLocaleString() + "원 (" + Math.floor(wallet / 800) + "건)";
+    document.getElementById("kpiWallet").textContent = wallet.toLocaleString() + "원 (" + Math.floor(wallet / 120) + "건)";
     document.getElementById("kpiLeads").textContent = leads.length + "건";
 
     // 발송할 방 1~25번 선택 체크박스 렌더링
@@ -223,7 +223,7 @@
   };
 
   window.submitCharge = async function() {
-    const amount = Number(document.getElementById("chargeAmountSel").value || 400000);
+    const amount = Number(document.getElementById("chargeAmountSel").value || 120000);
     const res = await fetch("/api/presale-qr-system", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -247,7 +247,7 @@
     if (!siteData) return;
     const selected = Array.from(document.querySelectorAll(".room-chk:checked")).map(c => Number(c.value));
     const cnt = (siteData.agents || []).filter(a => selected.includes(a.code)).reduce((s, a) => s + (a.scans || 0), 0);
-    const cost = cnt * 800;
+    const cost = cnt * 120;
     document.getElementById("pushTargetText").textContent = "선택 " + selected.length + "개 방 · 총 " + cnt + "명 (" + cost.toLocaleString() + "원, VAT 별도)";
   };
 

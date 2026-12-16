@@ -174,8 +174,8 @@ module.exports = async function handler(req, res) {
       }
 
       if (action === "create_order") {
-        const qty = Number(body.qty) === 1000 ? 1000 : 500;
-        const amount = qty * 1000;
+        const qty = Math.max(1000, Number(body.qty) || 1000);
+        const amount = qty * 400;
         const existing = await loadSite(siteId);
         const siteData = existing || {
           siteId,
@@ -220,7 +220,7 @@ module.exports = async function handler(req, res) {
 
       if (action === "save_agents") {
         const siteData = (await loadSite(siteId)) || {
-          siteId, siteName, builder: "", qty: 500, amount: 500000,
+          siteId, siteName, builder: "", qty: 1000, amount: 400000,
           paymentMethod: "계좌이체", paymentStatus: "방개설완료",
           directorName: "", directorPhone: "", deliveryAddress: "",
           agents: default25Agents(), pushRequests: [], leads: []
@@ -235,7 +235,7 @@ module.exports = async function handler(req, res) {
 
       if (action === "charge_wallet") {
         const siteData = (await loadSite(siteId)) || {
-          siteId, siteName, builder: "", qty: 500, amount: 500000,
+          siteId, siteName, builder: "", qty: 1000, amount: 400000,
           paymentMethod: "계좌이체", paymentStatus: "운영중",
           directorName: "", directorPhone: "", deliveryAddress: "",
           walletBalance: 0,
@@ -256,7 +256,7 @@ module.exports = async function handler(req, res) {
 
       if (action === "request_push" || action === "send_bulk_push") {
         const siteData = (await loadSite(siteId)) || {
-          siteId, siteName, builder: "", qty: 500, amount: 500000,
+          siteId, siteName, builder: "", qty: 1000, amount: 400000,
           paymentMethod: "계좌이체", paymentStatus: "방개설완료",
           directorName: "", directorPhone: "", deliveryAddress: "",
           walletBalance: 0,
@@ -268,7 +268,7 @@ module.exports = async function handler(req, res) {
         const totalScans = (siteData.agents || [])
           .filter(a => selectedRooms.includes(a.code))
           .reduce((s, a) => s + (a.scans || 0), 0);
-        const cost = totalScans * 800;
+        const cost = totalScans * 120;
         if (cost > 0 && (siteData.walletBalance || 0) < cost) {
           return res.status(200).json({ ok: false, insufficient: true, needed: cost, balance: siteData.walletBalance || 0 });
         }
@@ -281,7 +281,7 @@ module.exports = async function handler(req, res) {
           videoUrl: String(body.videoUrl || "/modelhouse-sample-30s.mp4"),
           videoName: String(body.videoName || ""),
           targetCount: totalScans,
-          unitPrice: 800,
+          unitPrice: 120,
           cost,
           status: "발송완료 (" + totalScans + "명 · " + cost.toLocaleString() + "원 차감)"
         };
@@ -330,7 +330,7 @@ module.exports = async function handler(req, res) {
 
       if (action === "register_qr" || action === "submit_lead") {
         const siteData = (await loadSite(siteId)) || {
-          siteId, siteName, builder: "", qty: 500, amount: 500000,
+          siteId, siteName, builder: "", qty: 1000, amount: 400000,
           paymentMethod: "계좌이체", paymentStatus: "운영중",
           directorName: "", directorPhone: "", deliveryAddress: "",
           agents: default25Agents(), pushRequests: [], leads: []

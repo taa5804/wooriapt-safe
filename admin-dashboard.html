@@ -2589,7 +2589,7 @@ h1{
   <button type="button" class="back-btn" onclick="showHome()">← 본사 관리자 메뉴</button>
   <h2 class="panel-title">🏗️ 우리아파트 안심거래 분양사 QR · 30초 웹푸시 관리</h2>
   <p style="font-size:13px;color:#52697a;margin:0 0 12px;">
-    분양사 25개 방 자동차 QR(500/1,000장 · 장당 1,000원, VAT 별도) 및 30초 동영상 웹푸시(건당 800원, VAT 별도) 발주·입금확인·발송 내역을 통합 관리합니다.
+    분양사 25개 방 자동차 QR(최소 1,000장 · 장당 400원, VAT 별도) 및 30초 동영상 웹푸시(건당 120원, VAT 별도) 발주·입금확인·발송 내역을 통합 관리합니다.
   </p>
 
   <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
@@ -2617,7 +2617,7 @@ h1{
       <input id="admMgmSite" placeholder="분양 현장명" style="padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;">
       <input id="admMgmDir" placeholder="담당 본부장 성함" style="padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;">
       <input id="admMgmDirPhone" placeholder="본부장 010 (수신번호)" style="padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;">
-      <input id="admMgmVdate" placeholder="안내 메모 (선택 · 예: QR 500장 입금확인 완료)" style="padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;">
+      <input id="admMgmVdate" placeholder="안내 메모 (선택 · 예: QR 1,000장 입금확인 완료)" style="padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;">
     </div>
     <button type="button" onclick="window.sendMgmConfirmSms()" style="width:100%;padding:11px;border:none;border-radius:10px;background:#059669;color:#fff;font-weight:900;font-size:14px;">📩 본부장 010으로 전용방 · 30초 영상 안내 LMS 발송</button>
     <div id="admMgmSmsStatus" style="margin-top:8px;font-size:12.5px;color:#1e40af;font-weight:700;"></div>
@@ -4393,8 +4393,8 @@ loadDashboardData();
     var msg = "[우리아파트 안심거래] " + (dir || "본부장") + "님, 분양사 25개 방 전용 관리실 안내\n\n" +
               "■ 현장명: " + site + "\n" +
               (memo ? "• 안내: " + memo + "\n" : "") +
-              "• 자동차 QR (500/1,000장): 장당 1,000원 (VAT 별도)\n" +
-              "• 30초 동영상 웹푸시: 건당 800원 (VAT 별도)\n\n" +
+              "• 자동차 QR (최소 1,000장): 장당 400원 (VAT 별도)\n" +
+              "• 30초 동영상 웹푸시: 건당 120원 (VAT 별도)\n\n" +
               "▶ 전용 관리실(25개 방·일괄충전/발송):\n" + roomUrl + "\n\n" +
               "▶ 30초 영상 샘플 보기:\n" + sampleUrl + "\n\n" +
               "직통 문의: 010-2286-4150\n" +
