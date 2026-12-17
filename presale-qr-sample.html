@@ -84,15 +84,12 @@
 <body>
   <div class="wrap">
     <div class="head">
-      <div class="head-title">🪪 분양 현장 자동차QR 샘플 (일반형 · 고급형)</div>
+      <div class="head-title">🪪 우리아파트 분양 자동차QR 샘플 (일반형 · 고급형)</div>
       <a href="/presale-matcher" class="back-btn">← 분양 페이지</a>
     </div>
     <div class="spec-bar" id="specBar">일반형(60mm 2중 원형 배면스티커) · 고급형(45×60mm 사각 메탈)</div>
 
-    <div class="cat-row">
-      <button type="button" id="catDeal" class="cat-btn active" onclick="setCat('deal')">🏢 안심딜 (상가·오피스텔·지산 10)</button>
-      <button type="button" id="catApt" class="cat-btn" onclick="setCat('apt')">🏠 안심거래 (아파트 분양 10)</button>
-    </div>
+    <div style="text-align:center;margin-bottom:10px;"><span style="display:inline-block;background:#0f172a;color:#fff;padding:7px 16px;border-radius:9px;font-size:13px;font-weight:900;">🏠 우리아파트 안심거래 · 분양중 아파트 10개 샘플</span></div>
 
     <div class="type-row">
       <button type="button" id="typeCircle" class="type-btn active" onclick="setShape('circle')">⭕ 일반형 (60mm 원형)</button>
@@ -146,7 +143,7 @@
       </div>
     </div>
 
-    <div id="capText" class="cap">※ 분양사 로고 없이 현장(아파트·상가) 이름만 깔끔하게 인쇄되는 60mm 원형 샘플입니다.</div>
+    <div id="capText" class="cap">※ 분양사 로고 없이 분양중인 아파트 이름만 깔끔하게 인쇄되는 60mm 원형 샘플입니다.</div>
 
     <!-- 체험 전환 탭 (마트·보험·병원과 동일 통일 규격) -->
     <div class="exp-tabs">
@@ -219,7 +216,7 @@
         { name: "신반포22차 재건축", color: "#374151", code: "WA-0010" }
       ]
     };
-    let cat = "deal", idx = 0, shape = "circle", metal = "silver";
+    let cat = "apt", idx = 0, shape = "circle", metal = "silver";
 
     function render() {
       const list = DATA[cat];
