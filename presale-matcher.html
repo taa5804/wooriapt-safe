@@ -1734,6 +1734,10 @@ html, body {
 
         </button>
 
+        <button type="button" onclick="openPresaleGuideModal()" style="background:linear-gradient(135deg,#2563eb,#1d4ed8); color:#ffffff; border:1.5px solid rgba(147,197,253,0.65); padding:10px 18px; border-radius:10px; font-size:14px; font-weight:900; cursor:pointer; box-shadow:0 4px 14px rgba(37,99,235,0.45);">
+          📖 분양사 사용방법 · 홍보효과 상세안내
+        </button>
+
         <a href="/presale-qr-sample.html?cat=apt" style="background:linear-gradient(135deg,#f59e0b,#d97706); color:#0f172a; border:none; padding:6px 12px; border-radius:8px; font-size:12px; font-weight:900; text-decoration:none; display:inline-flex; align-items:center;">
           🪪 자동차QR샘플보기
         </a>
@@ -1781,76 +1785,6 @@ html, body {
         <option value="">읍·면·동 전체</option>
 
       </select>
-
-    </div>
-
-  </section>
-
-
-
-  <!-- 분양사 장점 · 홍보 효과 · 사용 방법 3단 안내 -->
-
-  <section style="background:linear-gradient(135deg,#0f2342,#0a192f); border:1.5px solid rgba(52,211,153,0.45); border-radius:16px; padding:16px 18px; margin-bottom:18px; box-shadow:0 8px 24px rgba(0,0,0,0.28);">
-
-    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
-
-      <div style="font-size:14.5px; font-weight:900; color:#fde047;">🚗 분양사 도입 가이드 · 왜 자동차 QR + 30초 동영상 웹푸시인가?</div>
-
-      <span style="font-size:11.5px; font-weight:800; color:#6ee7b7; background:rgba(5,150,105,0.2); border:1px solid rgba(52,211,153,0.45); padding:3px 10px; border-radius:20px;">플랫폼 MGM 0원 · 사원 지명 100% 보장</span>
-
-    </div>
-
-    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:12px;">
-
-      <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(148,163,184,0.22); border-radius:12px; padding:12px 14px;">
-
-        <div style="font-size:13px; font-weight:900; color:#34d399; margin-bottom:7px;">① 분양사 핵심 장점</div>
-
-        <div style="font-size:12px; color:#e2e8f0; line-height:1.65;">
-
-          • <b style="color:#fff;">버려지지 않는 판촉물:</b> 물티슈와 달리 차량 앞유리에 붙어 <b style="color:#fde047;">365일 단지명 각인</b><br>
-
-          • <b style="color:#fff;">30초 동영상 직접 발송:</b> 네이버·당근 불가 영상을 <b style="color:#fde047;">건당 120원</b> 웹푸시로 발송<br>
-
-          • <b style="color:#fff;">수수료 0원:</b> 플랫폼 MGM 공제 없이 <b style="color:#fde047;">사원 지명 MGM 100% 보장</b>
-
-        </div>
-
-      </div>
-
-      <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(148,163,184,0.22); border-radius:12px; padding:12px 14px;">
-
-        <div style="font-size:13px; font-weight:900; color:#38bdf8; margin-bottom:7px;">② 실제 홍보 효과</div>
-
-        <div style="font-size:12px; color:#e2e8f0; line-height:1.65;">
-
-          • <b style="color:#fff;">오프라인 반복 노출:</b> 주차장·상권·단지 주변에서 다른 운전자에게 매일 노출<br>
-
-          • <b style="color:#fff;">010 비노출 고등록:</b> 번호 노출 없이 거부감 제로, 현장에서 <b style="color:#fde047;">3초 등록</b><br>
-
-          • <b style="color:#fff;">즉시 리타게팅:</b> 조건변경·잔여세대 발생 시 동영상 푸시로 <b style="color:#fde047;">재방문 유도</b>
-
-        </div>
-
-      </div>
-
-      <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(148,163,184,0.22); border-radius:12px; padding:12px 14px;">
-
-        <div style="font-size:13px; font-weight:900; color:#fbbf24; margin-bottom:7px;">③ 4단계 사용 방법</div>
-
-        <div style="font-size:12px; color:#e2e8f0; line-height:1.65;">
-
-          • <b style="color:#fff;">1. 신청:</b> 일반(400원)/고급(800원) 최소 1,000장 → <b style="color:#fde047;">25사원 전용 방</b> 개설<br>
-
-          • <b style="color:#fff;">2. 등록:</b> 고객이 QR 스캔 → <b style="color:#fde047;">휴대폰 번호만 입력 + [알림 허용]</b><br>
-
-          • <b style="color:#fff;">3. 발송:</b> 전용 방에서 모델하우스 30초 동영상 웹푸시 발송 (건당 120원)<br>
-
-          • <b style="color:#fff;">4. 계약:</b> 영상 보고 방문·정계약 시 <b style="color:#fde047;">사원 지명 100% 인정</b>
-
-        </div>
-
-      </div>
 
     </div>
 
@@ -4527,6 +4461,81 @@ window.submitDirectorQrOrder = async function(e) {
   if (confirm("✅ [" + siteName + "] " + qrType + " " + qty + "장 신청 및 전용 방(25개 방)이 개설되었습니다!\n\n지금 바로 전용 방으로 이동하시겠습니까?")) {
     location.href = "/presale-room?site=" + encodeURIComponent(siteName);
   }
+};
+</script>
+
+</script>
+
+<div id="presaleGuideModal" class="modal-overlay-generic" onclick="if(event.target===this)closePresaleGuideModal()">
+  <div class="modal-card-box" style="max-width:640px; max-height:88vh; overflow-y:auto; background:#0b1f38; color:#f8fafc; border:1.5px solid rgba(56,189,248,0.45); border-radius:18px; padding:22px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid rgba(148,163,184,0.22); padding-bottom:10px;">
+      <div>
+        <div style="font-size:11px; font-weight:800; color:#38bdf8;">WOORIAPT PRESALE GUIDE</div>
+        <h3 style="font-size:17px; font-weight:900; color:#fde047; margin:2px 0 0;">📖 분양사 도입 장점 · 홍보효과 · 상세 사용절차</h3>
+      </div>
+      <button type="button" onclick="closePresaleGuideModal()" style="background:rgba(255,255,255,0.1); border:none; color:#fff; width:30px; height:30px; border-radius:50%; font-size:16px; cursor:pointer;">✕</button>
+    </div>
+
+    <div style="background:rgba(5,150,105,0.14); border:1px solid rgba(52,211,153,0.4); border-radius:12px; padding:13px 15px; margin-bottom:12px;">
+      <div style="font-size:13.5px; font-weight:900; color:#34d399; margin-bottom:6px;">1. 왜 물티슈·문자 대신 자동차 QR + 30초 동영상 웹푸시인가? (분양사 장점)</div>
+      <div style="font-size:12.5px; color:#e2e8f0; line-height:1.7;">
+        • <b style="color:#fff;">버려지지 않는 365일 광고판:</b> 물티슈(350원)는 한 번 쓰고 버려지지만, 자동차 QR은 차량 앞유리에 부착되어 <b style="color:#fde047;">365일 분양 단지명</b>이 각인됩니다.<br>
+        • <b style="color:#fff;">네이버·당근에 못 올리는 30초 동영상 직접 발송:</b> 일반 문자는 글자 위주라 매력을 못 전달하지만, <b style="color:#fde047;">건당 120원</b>으로 모델하우스·유니트·호재 <b style="color:#fde047;">30초 동영상</b>을 고객 스마트폰 상단 알림으로 직접 쏩니다.<br>
+        • <b style="color:#fff;">플랫폼 MGM 0원 (사원 지명 100% 보장):</b> 플랫폼이 분양 수수료(MGM)를 전혀 떼지 않으며, 본부장·사원이 모은 고객은 <b style="color:#fde047;">사원 지명 MGM 100% 그대로 보장</b>됩니다.
+      </div>
+    </div>
+
+    <div style="background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.35); border-radius:12px; padding:13px 15px; margin-bottom:12px;">
+      <div style="font-size:13.5px; font-weight:900; color:#38bdf8; margin-bottom:6px;">2. 실제 홍보 효과 (3중 노출 &amp; 재방문 유도)</div>
+      <div style="font-size:12.5px; color:#e2e8f0; line-height:1.7;">
+        • <b style="color:#fff;">오프라인 반복 노출:</b> 차주가 주차할 때마다 아파트 단지·마트·상권에서 다른 운전자들이 앞유리 단지명 QR을 매일 보게 됩니다.<br>
+        • <b style="color:#fff;">010 비노출로 높은 등록률:</b> 고객 휴대폰 번호가 외부에 절대 노출되지 않아 거부감 없이 현장에서 <b style="color:#fde047;">3초 만에 QR 등록</b>이 완료됩니다.<br>
+        • <b style="color:#fff;">조건변경·잔여세대 즉시 리타게팅:</b> 분양 조건 변경, 선착순 호지정, 특별 프로모션 시 120원 동영상 웹푸시로 <b style="color:#fde047;">가망고객을 모델하우스로 다시 불러모읍니다.</b>
+      </div>
+    </div>
+
+    <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(148,163,184,0.28); border-radius:12px; padding:13px 15px; margin-bottom:12px;">
+      <div style="font-size:13.5px; font-weight:900; color:#fde047; margin-bottom:8px;">3. 자동차 QR 타입 선택 (일반형 vs 고급형)</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; font-size:12px;">
+        <div style="background:#071426; border:1px solid #334155; border-radius:10px; padding:10px;">
+          <b style="color:#6ee7b7; font-size:12.5px;">🟢 일반형 (60mm 원형 스티커)</b><br>
+          • 단가: <b>장당 400원</b> (VAT 별도)<br>
+          • 형태: 마트형 2중 원형 배면스티커<br>
+          • 최소 수량: 1,000장 (사원 25명 × 40장)
+        </div>
+        <div style="background:#071426; border:1px solid #334155; border-radius:10px; padding:10px;">
+          <b style="color:#fbbf24; font-size:12.5px;">🟡 고급형 (45×60mm 사각 메탈)</b><br>
+          • 단가: <b>장당 800원</b> (VAT 별도)<br>
+          • 형태: 안심보험형 메탈 실버·블랙<br>
+          • 최소 수량: 1,000장 (사원 25명 × 40장)
+        </div>
+      </div>
+    </div>
+
+    <div style="background:rgba(251,191,36,0.08); border:1px solid rgba(251,191,36,0.35); border-radius:12px; padding:13px 15px; margin-bottom:14px;">
+      <div style="font-size:13.5px; font-weight:900; color:#fbbf24; margin-bottom:8px;">4. 분양사 상세 사용 절차 (STEP 1 ~ STEP 5)</div>
+      <div style="font-size:12.5px; color:#e2e8f0; line-height:1.75;">
+        <b>STEP 1. 본부장 QR 신청 &amp; 전용 방 개설:</b> 일반형(400원) 또는 고급형(800원) 최소 1,000장을 신청하면 <b style="color:#fde047;">본부장 + 사원 25명 전용 방</b>이 즉시 열립니다.<br>
+        <b>STEP 2. 현장 사원 배포:</b> 사원 25명에게 QR을 배부(1인당 40장)해 모델하우스 방문객·주변 상권 차주에게 증정합니다.<br>
+        <b>STEP 3. 고객 3초 등록 (차량번호 불필요):</b> 고객이 스마트폰 카메라로 QR 스캔 후 <b style="color:#fde047;">휴대폰 번호만 입력하고 [알림 허용]</b>을 누르면 완료됩니다.<br>
+        <b>STEP 4. 30초 동영상 웹푸시 발송:</b> 전용 방에서 모델하우스·유니트·혜택 안내 <b style="color:#fde047;">30초 동영상</b>을 건당 120원에 일괄 발송합니다.<br>
+        <b>STEP 5. 방문 &amp; 정계약 (사원 지명 100%):</b> 영상을 보고 모델하우스를 방문해 계약하면 <b style="color:#fde047;">사원 지명 MGM 100% 인정</b>됩니다.
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <a href="/presale-qr-sample.html?cat=apt" style="text-align:center; background:#f59e0b; color:#0f172a; font-weight:900; font-size:13px; padding:11px; border-radius:10px; text-decoration:none;">🪪 자동차QR샘플보기</a>
+      <button type="button" onclick="closePresaleGuideModal(); openDirectorQrOrderModal('아파트 신축분양 현장', '분양본부');" style="background:#059669; color:#fff; border:none; font-weight:900; font-size:13px; padding:11px; border-radius:10px; cursor:pointer;">🚗 지금 QR 신청 · 전용 방 열기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+window.openPresaleGuideModal = function() {
+  document.getElementById("presaleGuideModal").classList.add("active");
+};
+window.closePresaleGuideModal = function() {
+  document.getElementById("presaleGuideModal").classList.remove("active");
 };
 </script>
 
