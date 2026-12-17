@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>분양 현장 자동차QR 샘플 (일반형 원형 · 고급형 사각) | 안심딜 · 안심거래</title>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#0f172a;color:#0f172a;display:flex;align-items:center;justify-content:center;padding:20px 14px;-webkit-font-smoothing:antialiased}
+    .wrap{width:100%;max-width:520px;background:#ffffff;border-radius:18px;padding:18px 16px;box-shadow:0 16px 40px rgba(0,0,0,0.45)}
+    .head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+    .head-title{font-size:15.5px;font-weight:900;color:#0f172a}
+    .back-btn{padding:7px 12px;border-radius:9px;background:#0f172a;color:#fff;font-size:12px;font-weight:800;border:0;cursor:pointer;text-decoration:none}
+    .spec-bar{font-size:12px;color:#0369a1;background:#f0f9ff;border:1px solid #bae6fd;padding:7px 10px;border-radius:9px;font-weight:800;margin-bottom:10px;text-align:center}
+
+    .cat-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+    .cat-btn{padding:9px 8px;border-radius:9px;font-size:12.5px;font-weight:800;border:1.5px solid #cbd5e1;background:#f8fafc;color:#475569;cursor:pointer}
+    .cat-btn.active{background:#0f172a;color:#fff;border-color:#0f172a}
+
+    .type-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+    .type-btn{padding:8px 8px;border-radius:9px;font-size:12px;font-weight:800;border:1.5px solid #cbd5e1;background:#fff;color:#334155;cursor:pointer}
+    .type-btn.active{background:#0284c7;color:#fff;border-color:#0284c7}
+
+    .metal-row{display:none;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+    .metal-row.show{display:grid}
+    .metal-btn{padding:6px 8px;border-radius:8px;font-size:11.5px;font-weight:800;border:1.5px solid #cbd5e1;background:#fff;color:#334155;cursor:pointer}
+    .metal-btn.active-silver{background:linear-gradient(135deg,#f1f5f9,#cbd5e1);color:#0f172a;border:2px solid #64748b}
+    .metal-btn.active-black{background:linear-gradient(135deg,#1e293b,#09090b);color:#fff;border:2px solid #0f172a}
+
+    .brand-list{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px}
+    .brand-chip{padding:5px 9px;border-radius:999px;font-size:11.5px;font-weight:800;border:1px solid #cbd5e1;background:#fff;color:#334155;cursor:pointer}
+    .brand-chip.active{color:#fff;border-color:transparent;box-shadow:0 2px 6px rgba(15,23,42,0.22)}
+
+    .stage{position:relative;padding:24px 12px;border-radius:16px;background:linear-gradient(155deg,#2b3545 0%,#161d29 60%,#0f141d 100%);display:flex;justify-content:center;align-items:center;overflow:hidden;box-shadow:inset 0 2px 18px rgba(0,0,0,0.45)}
+    .stage::before{content:"";position:absolute;inset:0;background:linear-gradient(125deg,rgba(255,255,255,0.12) 0%,rgba(255,255,255,0) 48%,rgba(255,255,255,0.04) 100%);pointer-events:none}
+
+    /* 1. 일반형: 60mm 2중 원형 배면스티커 (SVG) */
+    .circle-wrap{position:relative;width:274px;height:274px;border-radius:50%;box-shadow:0 16px 34px rgba(0,0,0,0.55);overflow:hidden}
+    .circle-wrap svg{width:100%;height:100%;display:block}
+    .circle-qr-box{position:absolute;left:50%;top:52.5%;transform:translate(-50%,-50%);background:#ffffff;padding:4px;border-radius:7px;box-shadow:0 2px 6px rgba(15,23,42,0.10);border:1px solid rgba(15,23,42,0.08)}
+    .circle-qr-box img{width:84px;height:84px;display:block}
+
+    /* 2. 고급형: 45x60mm 사각 메탈 실버/블랙 4면 라운딩 */
+    .rect-card{display:none;position:relative;width:214px;aspect-ratio:3/4;border-radius:18px;overflow:hidden;flex-direction:column;justify-content:space-between;padding:15px 14px 11px;transition:all 0.22s ease}
+    .rect-card.show{display:flex}
+    .rect-card.theme-silver{
+      background:repeating-linear-gradient(90deg,rgba(255,255,255,0.06) 0px,rgba(255,255,255,0.06) 1px,rgba(0,0,0,0.025) 1px,rgba(0,0,0,0.025) 2px),linear-gradient(135deg,#f8fafc 0%,#d1d5db 22%,#e5e7eb 42%,#9ca3af 58%,#f3f4f6 78%,#cbd5e1 100%);
+      color:#0f172a;border:1.5px solid rgba(255,255,255,0.85);box-shadow:0 16px 32px rgba(0,0,0,0.45),inset 0 1px 2px rgba(255,255,255,0.95);
+    }
+    .rect-card.theme-black{
+      background:repeating-linear-gradient(90deg,rgba(255,255,255,0.03) 0px,rgba(255,255,255,0.03) 1px,rgba(0,0,0,0.06) 1px,rgba(0,0,0,0.06) 2px),linear-gradient(135deg,#27272a 0%,#09090b 30%,#18181b 55%,#3f3f46 76%,#09090b 100%);
+      color:#f8fafc;border:1.5px solid rgba(255,255,255,0.25);box-shadow:0 16px 32px rgba(0,0,0,0.6),inset 0 1px 2px rgba(255,255,255,0.28);
+    }
+    .rect-card::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(255,255,255,0.34) 0%,rgba(255,255,255,0.05) 35%,rgba(255,255,255,0) 60%,rgba(255,255,255,0.12) 100%);pointer-events:none;border-radius:18px}
+    .rect-top{position:relative;z-index:1;text-align:center}
+    .rect-pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:10px;font-weight:900;margin-bottom:4px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .rect-title{font-size:17px;font-weight:900;letter-spacing:-0.5px;line-height:1.2}
+    .rect-body{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+    .rect-qrbox{background:#ffffff;padding:8px;border-radius:11px;border:1px solid rgba(15,23,42,0.1);box-shadow:0 4px 12px rgba(0,0,0,0.14)}
+    .rect-qrbox img{width:106px;height:106px;display:block}
+    .rect-sub{font-size:9px;font-weight:800;opacity:0.85;margin-top:6px;letter-spacing:-0.2px}
+    .rect-num{position:relative;z-index:1;text-align:center;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:8.5px;font-weight:800;letter-spacing:1.1px;opacity:0.7}
+
+    .cap{margin-top:9px;font-size:11.5px;color:#64748b;text-align:center}
+
+    /* 등록 체험 & 차량이동 요청 체험 (통일 규격) */
+    .exp-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:16px 0 12px;background:#f1f5f9;padding:5px;border-radius:11px}
+    .exp-tab{padding:10px 6px;border-radius:8px;border:0;font-size:13px;font-weight:800;cursor:pointer;background:transparent;color:#475569}
+    .exp-tab.active{background:#0284c7;color:#ffffff;box-shadow:0 2px 6px rgba(2,132,199,0.25)}
+    .exp-panel{display:none;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:14px;padding:16px 14px;text-align:center}
+    .exp-panel.active{display:block}
+    .exp-panel h3{margin:0 0 6px;font-size:18px;font-weight:900;color:#0f172a}
+    .exp-panel p{margin:0 0 14px;font-size:13px;color:#64748b;line-height:1.55}
+    .exp-input{width:100%;height:48px;border:1.5px solid #cbd5e1;border-radius:10px;padding:0 14px;font-size:16px;font-weight:700;text-align:center;margin-bottom:10px;background:#fff}
+    .exp-btn{width:100%;min-height:48px;border:0;border-radius:10px;background:#0284c7;color:#fff;font-size:15.5px;font-weight:800;cursor:pointer}
+    .exp-btn-sub{width:100%;min-height:46px;border:0;border-radius:10px;background:#cbd5e1;color:#64748b;font-size:15px;font-weight:800;margin-top:8px;cursor:not-allowed}
+    .exp-msg{margin-top:10px;font-size:13px;font-weight:800;color:#0284c7;display:none}
+    .exp-guide{margin-top:14px;text-align:left;background:#fff;border:1px solid #e2e8f0;border-radius:11px;padding:12px;font-size:12px;color:#334155;line-height:1.6}
+    .exp-guide-title{font-size:13px;font-weight:900;color:#0f172a;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+    .exp-badge{font-size:10.5px;background:#e0f2fe;color:#0369a1;padding:2px 8px;border-radius:999px;font-weight:800}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="head">
+      <div class="head-title">🪪 분양 현장 자동차QR 샘플 (일반형 · 고급형)</div>
+      <a href="/presale-matcher" class="back-btn">← 분양 페이지</a>
+    </div>
+    <div class="spec-bar" id="specBar">일반형(60mm 2중 원형 배면스티커) · 고급형(45×60mm 사각 메탈)</div>
+
+    <div class="cat-row">
+      <button type="button" id="catDeal" class="cat-btn active" onclick="setCat('deal')">🏢 안심딜 (상가·오피스텔·지산 10)</button>
+      <button type="button" id="catApt" class="cat-btn" onclick="setCat('apt')">🏠 안심거래 (아파트 분양 10)</button>
+    </div>
+
+    <div class="type-row">
+      <button type="button" id="typeCircle" class="type-btn active" onclick="setShape('circle')">⭕ 일반형 (60mm 원형)</button>
+      <button type="button" id="typeRect" class="type-btn" onclick="setShape('rect')">🪪 고급형 (사각 메탈)</button>
+    </div>
+
+    <div id="metalRow" class="metal-row">
+      <button type="button" id="mSilverBtn" class="metal-btn active-silver" onclick="setMetal('silver')">🪙 메탈 실버(은색)</button>
+      <button type="button" id="mBlackBtn" class="metal-btn" onclick="setMetal('black')">⚫ 메탈 블랙</button>
+    </div>
+
+    <div id="brandList" class="brand-list"></div>
+
+    <div class="stage">
+      <!-- 1. 일반형: 60mm 원형 -->
+      <div id="circleWrap" class="circle-wrap">
+        <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <path id="topArcPath" d="M 17,150 A 133,133 0 0,1 283,150" />
+            <path id="botArcPath" d="M 15,150 A 135,135 0 0,0 285,150" />
+            <clipPath id="innerClip"><circle cx="150" cy="150" r="118" /></clipPath>
+          </defs>
+          <circle id="svgOuterBg" cx="150" cy="150" r="149" fill="#0284c7" stroke="#ffffff" stroke-width="2" />
+          <circle cx="150" cy="150" r="118" fill="#ffffff" />
+          <rect id="svgInnerTopBand" x="30" y="30" width="240" height="58" fill="#0284c7" opacity="0.08" clip-path="url(#innerClip)" />
+          <circle cx="150" cy="150" r="118" fill="none" stroke="#ffffff" stroke-width="2" />
+          <circle id="svgInnerLine" cx="150" cy="150" r="114" fill="none" stroke="#0284c7" stroke-width="1.2" opacity="0.32" />
+          <text fill="#ffffff" font-size="13.5" font-weight="900" letter-spacing="0.4" dominant-baseline="middle" font-family="Pretendard, sans-serif">
+            <textPath id="svgTopText" href="#topArcPath" startOffset="50%" text-anchor="middle">목동윤슬자이</textPath>
+          </text>
+          <text id="svgMainTitle" x="150" y="79" text-anchor="middle" fill="#0284c7" font-size="19" font-weight="900" font-family="Pretendard, sans-serif">차량이동 요청QR</text>
+          <text x="150" y="226" text-anchor="middle" fill="#334155" font-size="9.8" font-weight="800" font-family="Pretendard, sans-serif">차량이동 요청시 QR을 스캔해 주세요</text>
+          <text fill="rgba(255,255,255,0.95)" font-size="10.5" font-weight="800" letter-spacing="1.2" dominant-baseline="middle" font-family="monospace">
+            <textPath id="svgBotNum" href="#botArcPath" startOffset="50%" text-anchor="middle">NO. AD-0001</textPath>
+          </text>
+        </svg>
+        <div class="circle-qr-box"><img id="circleQrImg" src="" alt="원형 QR"></div>
+      </div>
+
+      <!-- 2. 고급형: 45x60mm 사각 메탈 -->
+      <div id="rectCard" class="rect-card theme-silver">
+        <div class="rect-top">
+          <div id="rectPill" class="rect-pill">목동윤슬자이</div>
+          <div class="rect-title">차량이동 요청QR</div>
+        </div>
+        <div class="rect-body">
+          <div class="rect-qrbox"><img id="rectQrImg" src="" alt="사각 QR"></div>
+          <div class="rect-sub">차량이동 요청시 QR을 스캔해 주세요</div>
+        </div>
+        <div id="rectNum" class="rect-num">NO. AD-0001</div>
+      </div>
+    </div>
+
+    <div id="capText" class="cap">※ 분양사 로고 없이 현장(아파트·상가) 이름만 깔끔하게 인쇄되는 60mm 원형 샘플입니다.</div>
+
+    <!-- 체험 전환 탭 (마트·보험·병원과 동일 통일 규격) -->
+    <div class="exp-tabs">
+      <button type="button" id="tabRegBtn" class="exp-tab active" onclick="switchExpTab('reg')">📋 전화번호 등록 체험</button>
+      <button type="button" id="tabCallBtn" class="exp-tab" onclick="switchExpTab('call')">📢 차량이동 요청 체험</button>
+    </div>
+
+    <!-- 1. 전화번호 입력 (등록) 창 + 설명 (차량번호 없음) -->
+    <div id="panelReg" class="exp-panel active">
+      <h3>안심주차 QR 등록</h3>
+      <p>차량번호 입력 없이 <b>휴대폰번호(010)만 입력</b>하고<br>알림 허용을 누르면 즉시 등록됩니다.</p>
+      <input type="tel" id="demoPhoneInput" class="exp-input" placeholder="010-0000-0000 (휴대폰번호만 입력)" maxlength="13">
+      <button type="button" class="exp-btn" onclick="runDemoReg()">✅ 휴대폰번호 등록 &amp; 알림 허용 체험</button>
+      <div id="demoRegMsg" class="exp-msg">✅ 등록 완료! 이제 010 번호 노출 없이 차량이동 요청 및 분양 안내 알림을 받을 수 있습니다.</div>
+      <div class="exp-guide">
+        <div class="exp-guide-title">
+          <span>📋 차주 등록 방법</span>
+          <span class="exp-badge">차량번호 입력 없음</span>
+        </div>
+        <b>① 스마트폰 카메라로 차량 QR 스캔</b><br>
+        <b>② 본인 휴대폰번호(010)만 입력 후 [등록] 터치</b><br>
+        <b>③ 화면의 [알림 허용]을 누르면 즉시 완료!</b> (차량에 내 번호가 노출되지 않으며 분양·단지 안내 수신 가능)
+      </div>
+    </div>
+
+    <!-- 2. 차량이동 요청 창 + 설명 -->
+    <div id="panelCall" class="exp-panel">
+      <h3>차량이동 요청</h3>
+      <p>주차된 차량의 QR을 스캔한 상대방이<br>차주에게 이동 요청을 전달하는 화면입니다.</p>
+      <button type="button" class="exp-btn" onclick="runDemoCall()">📢 차량이동요청</button>
+      <button type="button" class="exp-btn-sub" disabled>긴급통화 (3분 미응답 시 활성화)</button>
+      <div id="demoCallMsg" class="exp-msg">📢 차주 휴대폰 상단으로 차량이동 요청 알림이 즉시 발송되었습니다!</div>
+      <div class="exp-guide">
+        <div class="exp-guide-title">
+          <span>🚗 차량이동 호출 사용 방법</span>
+          <span class="exp-badge">010 번호 비노출</span>
+        </div>
+        <b>① [차량이동요청] 버튼 터치</b> — 차주 전화번호 노출 없이 휴대폰 상단으로 이동 요청 알림 즉시 발송<br>
+        <b>② 차주 즉시 확인 · 이동 응답</b> — 알림을 받은 차주가 바로 확인 후 차량 이동 진행<br>
+        <b>③ 3분 미응답 시 [긴급통화] 활성화</b> — 3분간 응답이 없을 때만 직접 통화 버튼 오픈
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function(){
+    const DATA = {
+      deal: [
+        { name: "목동윤슬자이", color: "#0284C7", code: "AD-0001" },
+        { name: "해링턴 스퀘어 과천", color: "#0F766E", code: "AD-0002" },
+        { name: "더샵 오산역 아크시티", color: "#1D4ED8", code: "AD-0003" },
+        { name: "챔피언스시티 중심상가", color: "#B91C1C", code: "AD-0004" },
+        { name: "수완지구 근린상가", color: "#026430", code: "AD-0005" },
+        { name: "첨단지구 스마트 지산", color: "#4338CA", code: "AD-0006" },
+        { name: "동탄테크노밸리 지산", color: "#1E293B", code: "AD-0007" },
+        { name: "청라 IHP 지식산업센터", color: "#0369A1", code: "AD-0008" },
+        { name: "위례 중앙타워 상가", color: "#B45309", code: "AD-0009" },
+        { name: "판교 알파돔 오피스텔", color: "#374151", code: "AD-0010" }
+      ],
+      apt: [
+        { name: "더샵 신길센트럴시티", color: "#1D4ED8", code: "WA-0001" },
+        { name: "롯데캐슬 르웨스트", color: "#991B1B", code: "WA-0002" },
+        { name: "디에이치 방배", color: "#1E293B", code: "WA-0003" },
+        { name: "래미안 원페를라", color: "#0052A4", code: "WA-0004" },
+        { name: "쌍용 더 플래티넘", color: "#0F766E", code: "WA-0005" },
+        { name: "잠실 에떼르넬비욘드", color: "#4338CA", code: "WA-0006" },
+        { name: "브라운스톤 월곡", color: "#B45309", code: "WA-0007" },
+        { name: "월계 중흥S-클래스", color: "#026430", code: "WA-0008" },
+        { name: "충정로역 자이르네", color: "#0284C7", code: "WA-0009" },
+        { name: "신반포22차 재건축", color: "#374151", code: "WA-0010" }
+      ]
+    };
+    let cat = "deal", idx = 0, shape = "circle", metal = "silver";
+
+    function render() {
+      const list = DATA[cat];
+      const item = list[idx] || list[0];
+      const bl = document.getElementById("brandList");
+      bl.innerHTML = "";
+      list.forEach(function(it, i) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "brand-chip" + (i === idx ? " active" : "");
+        if (i === idx) b.style.background = it.color;
+        b.textContent = it.name;
+        b.onclick = function() { idx = i; render(); };
+        bl.appendChild(b);
+      });
+
+      const qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=3&data=" + encodeURIComponent("https://www.ansimdeal.com/presale-matcher?qr=" + item.code);
+
+      if (shape === "circle") {
+        document.getElementById("circleWrap").style.display = "block";
+        document.getElementById("rectCard").classList.remove("show");
+        document.getElementById("metalRow").classList.remove("show");
+        document.getElementById("svgOuterBg").setAttribute("fill", item.color);
+        document.getElementById("svgInnerTopBand").setAttribute("fill", item.color);
+        document.getElementById("svgInnerLine").setAttribute("stroke", item.color);
+        document.getElementById("svgMainTitle").setAttribute("fill", item.color);
+        document.getElementById("svgTopText").textContent = item.name;
+        document.getElementById("svgBotNum").textContent = "NO. " + item.code;
+        document.getElementById("circleQrImg").src = qrUrl;
+        document.getElementById("capText").textContent = "※ 일반형: 지름 60mm 2중 원형 배면스티커 (마트 형식 · 현장명만 깔끔히 인쇄)";
+      } else {
+        document.getElementById("circleWrap").style.display = "none";
+        const rc = document.getElementById("rectCard");
+        rc.classList.add("show");
+        document.getElementById("metalRow").classList.add("show");
+        rc.className = "rect-card show " + (metal === "black" ? "theme-black" : "theme-silver");
+        const pill = document.getElementById("rectPill");
+        if (metal === "black") {
+          pill.style.background = "rgba(255,255,255,0.16)";
+          pill.style.color = "#f8fafc";
+          pill.style.border = "1px solid rgba(255,255,255,0.3)";
+        } else {
+          pill.style.background = item.color;
+          pill.style.color = "#ffffff";
+          pill.style.border = "none";
+        }
+        pill.textContent = item.name;
+        document.getElementById("rectNum").textContent = "NO. " + item.code;
+        document.getElementById("rectQrImg").src = qrUrl;
+        document.getElementById("capText").textContent = "※ 고급형: 45×60mm 4면 라운딩 메탈 실버/블랙 카드 (안심보험 형식)";
+      }
+    }
+
+    window.setCat = function(c) {
+      cat = c; idx = 0;
+      document.getElementById("catDeal").classList.toggle("active", c === "deal");
+      document.getElementById("catApt").classList.toggle("active", c === "apt");
+      const qp = new URLSearchParams(location.search);
+    if (qp.get("cat") === "apt") {
+      setCat("apt");
+    } else {
+      render();
+    }
+    };
+    window.setShape = function(s) {
+      shape = s;
+      document.getElementById("typeCircle").classList.toggle("active", s === "circle");
+      document.getElementById("typeRect").classList.toggle("active", s === "rect");
+      render();
+    };
+    window.setMetal = function(m) {
+      metal = m;
+      document.getElementById("mSilverBtn").className = "metal-btn" + (m === "silver" ? " active-silver" : "");
+      document.getElementById("mBlackBtn").className = "metal-btn" + (m === "black" ? " active-black" : "");
+      render();
+    };
+    render();
+  })();
+
+  function switchExpTab(tab) {
+    document.getElementById("tabRegBtn").classList.toggle("active", tab === "reg");
+    document.getElementById("tabCallBtn").classList.toggle("active", tab === "call");
+    document.getElementById("panelReg").classList.toggle("active", tab === "reg");
+    document.getElementById("panelCall").classList.toggle("active", tab === "call");
+  }
+  function runDemoReg() {
+    const val = (document.getElementById("demoPhoneInput").value || "").replace(/[^0-9]/g, "");
+    if (!/^01[0-9]{8,9}$/.test(val)) {
+      alert("체험하실 010 휴대폰번호를 입력해 주세요. (예: 010-1234-5678)");
+      document.getElementById("demoPhoneInput").focus();
+      return;
+    }
+    document.getElementById("demoRegMsg").style.display = "block";
+  }
+  function runDemoCall() {
+    document.getElementById("demoCallMsg").style.display = "block";
+  }
+  </script>
+</body>
+</html>
