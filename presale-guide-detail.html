@@ -201,6 +201,62 @@
   }
   .btn-primary { background: #059669; color: #ffffff; }
   .btn-secondary { background: #0f2342; color: #ffffff; }
+  .table-wrap {
+    overflow-x: auto;
+    margin: 14px 0;
+  }
+  .cmp-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    min-width: 600px;
+  }
+  .cmp-table th, .cmp-table td {
+    border: 1px solid #cbd5e1;
+    padding: 11px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+  .cmp-table th {
+    background: #0f2342;
+    color: #ffffff;
+    font-weight: 800;
+  }
+  .cmp-table tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+  .cmp-table tr.win-row td {
+    background: #ecfdf5;
+    font-weight: 700;
+    color: #064e3b;
+  }
+  .reason-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #1d4ed8;
+    border-radius: 10px;
+    padding: 15px 17px;
+    margin-bottom: 12px;
+  }
+  .reason-box h3 {
+    margin: 0 0 6px;
+    color: #1e3a8a;
+  }
+  .check-list {
+    list-style: none;
+    padding: 0;
+    margin: 10px 0 0;
+  }
+  .check-list li {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 10px;
+    padding: 11px 14px;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #78350f;
+  }
 </style>
 </head>
 <body>
@@ -249,7 +305,74 @@
   </section>
 
   <section class="card">
-    <h2>2. 실제 홍보 효과 (3중 노출 및 지속 리타게팅)</h2>
+    <h2>2. 기존 분양 판촉·광고 방식과 1:1 정밀 비교</h2>
+    <p>분양 현장에서 매달 수백만 원을 쓰고도 고객 DB가 남지 않는 이유를 기존 방식과 직접 비교해 보십시오.</p>
+    <div class="table-wrap">
+      <table class="cmp-table">
+        <thead>
+          <tr>
+            <th>구분</th>
+            <th>일반 물티슈·전단지</th>
+            <th>대량 문자 (LMS)</th>
+            <th>자동차 QR + 30초 동영상 웹푸시</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>단가 및 유지력</strong></td>
+            <td>장당 350~500원<br>(1주일 내 소모 후 폐기)</td>
+            <td>건당 30~50원<br>(스팸함 직행·열람 후 삭제)</td>
+            <td>일반형 400원 / 고급형 800원<br><strong>차량 앞유리 365일 상시 부착</strong></td>
+          </tr>
+          <tr>
+            <td><strong>고객 DB 수집</strong></td>
+            <td>0건 (연락처 회수 불가)</td>
+            <td>외부 DB 구매 시 스팸 신고 위험</td>
+            <td><strong>고객 자발적 3초 등록 (010 비노출)</strong></td>
+          </tr>
+          <tr>
+            <td><strong>홍보 콘텐츠</strong></td>
+            <td>작은 지면·텍스트 위주</td>
+            <td>글자·단순 이미지 중심</td>
+            <td><strong>모델하우스 30초 동영상 직접 발송 (120원)</strong></td>
+          </tr>
+          <tr class="win-row">
+            <td><strong>재방문 리타게팅 &amp; 수수료</strong></td>
+            <td>재연락 불가 (1회성 소진)</td>
+            <td>차단 시 재발송 불가</td>
+            <td><strong>조건변경·잔여세대 시 즉시 재발송 / 플랫폼 MGM 0원</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>3. 분양사에서 이 시스템을 도입할 수밖에 없는 5가지 결정적 이유</h2>
+    <div class="reason-box">
+      <h3>이유 1. 단 1세대만 계약돼도 홍보비의 수십 배가 회수되는 압도적 가성비</h3>
+      <p>일반형 QR 1,000장(40만 원) + 30초 동영상 웹푸시 1,000건(12만 원)을 합쳐도 <strong>총 52만 원(VAT 별도)</strong> 수준입니다. 물티슈 1,000개 뿌리고 끝나는 비용으로 1,000명의 실차주 가망고객 풀을 확보하고, 그중 단 1건만 정계약으로 연결돼도 투입 비용 대비 회수율이 압도적입니다.</p>
+    </div>
+    <div class="reason-box">
+      <h3>이유 2. 불특정 클릭이 아닌 '실제 자차 보유 · 생활권 구매력 타겟' 확보</h3>
+      <p>온라인 배너·키워드 광고는 호기심 클릭과 타 지역 유입이 많지만, 자동차 QR은 모델하우스 주변·상권·주거단지를 실제 오가는 <strong>자차 보유 실수요자·투자자</strong>만 현장에서 선별적으로 모입니다.</p>
+    </div>
+    <div class="reason-box">
+      <h3>이유 3. 본부장 최대 고민 '사원 태업·DB 누수'를 25사원 전용 방으로 해결</h3>
+      <p>본부장이 QR을 신청하면 <strong>본부장 + 사원 25명 전용 방</strong>이 열립니다. 사원별로 QR을 배부하고, 고객이 등록될 때마다 사원 귀속이 명확해지며 <strong>사원 지명 MGM 100%가 보장</strong>되므로 사원들이 자발적으로 현장에서 QR을 배포하게 됩니다.</p>
+    </div>
+    <div class="reason-box">
+      <h3>이유 4. 선착순 호지정·조건 변경 타이밍에 즉각 모델하우스 재집객 가능</h3>
+      <p>아파트 분양은 초기 청약 이후 <strong>계약 조건 완화, 중도금 무이자 전환, 잔여세대 선착순 호지정</strong> 시점이 진짜 승부처입니다. 이때마다 전단지를 새로 찍을 필요 없이, 이미 모아둔 고객 폰으로 <strong>120원짜리 30초 동영상 푸시 한 번</strong>만 보내면 주말 모델하우스 방문객을 다시 불러올 수 있습니다.</p>
+    </div>
+    <div class="reason-box">
+      <h3>이유 5. 생활 필수 '주차 안심번호판'이라 고객이 알림을 끄지 않습니다</h3>
+      <p>일반 광고 채널은 귀찮으면 바로 수신 거부·차단합니다. 하지만 자동차 QR은 차주가 매일 주차할 때 쓰는 <strong>전화번호 비노출 안심주차판</strong>이기 때문에 알림 허용 상태를 유지하며, 덕분에 분양 동영상 도달률이 꾸준히 유지됩니다.</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>4. 실제 홍보 효과 (3중 노출 및 지속 리타게팅)</h2>
     <div class="flow-bar">
       1차: 현장 QR 배포 &amp; 3초 등록 → 2차: 주차장·아파트 단지 앞유리 매일 노출 → 3차: 30초 동영상 웹푸시로 모델하우스 재방문 유도
     </div>
@@ -264,7 +387,7 @@
   </section>
 
   <section class="card">
-    <h2>3. 자동차 QR 타입 및 요금 안내 (일반형 · 고급형 선택)</h2>
+    <h2>5. 자동차 QR 타입 및 요금 안내 (일반형 · 고급형 선택)</h2>
     <p>현장 예산과 배포 대상(일반 대량 배포 vs VIP·계약자 증정)에 따라 본부장이 직접 선택해 신청할 수 있습니다.</p>
     <div class="compare-grid">
       <div class="compare-item">
@@ -292,7 +415,7 @@
   </section>
 
   <section class="card">
-    <h2>4. 본부장 QR 신청 및 25사원 전용 방 개설 절차</h2>
+    <h2>6. 본부장 QR 신청 및 25사원 전용 방 개설 절차</h2>
     <p>분양 목록 화면에서 해당 단지 카드의 <strong>[자동차 QR 신청 · 결제 &amp; 전용 방 열기]</strong> 버튼을 누르면 바로 신청할 수 있습니다.</p>
     <div class="flow-bar">
       QR 타입 선택 (일반형 400원 / 고급형 800원) → 수량 선택 (1,000 / 2,000 / 3,000장) → 본부장 성함·연락처·배송지 입력 → 결제 신청 → 25사원 전용 방 즉시 개설
@@ -301,7 +424,7 @@
   </section>
 
   <section class="card">
-    <h2>5. 현장 배포 및 고객 3초 등록 · 이동 요청 사용 방법</h2>
+    <h2>7. 현장 배포 및 고객 3초 등록 · 이동 요청 사용 방법</h2>
     <h3>① 고객 QR 등록 방법 (차량번호 입력 없음)</h3>
     <div class="flow-bar">
       사원이 고객에게 QR 증정 → 고객 스마트폰 카메라로 QR 스캔 → 휴대폰 번호(010)만 입력 → 화면의 [알림 허용] 터치 → 등록 완료 (010 비노출)
@@ -316,12 +439,22 @@
   </section>
 
   <section class="card">
-    <h2>6. 25사원 전용 방에서 30초 동영상 발송 및 계약 연결</h2>
+    <h2>8. 25사원 전용 방에서 30초 동영상 발송 및 계약 연결</h2>
     <div class="flow-bar">
       전용 방(/presale-room) 접속 → 일괄 충전 및 30초 동영상 업로드 → 등록 고객에게 웹푸시 발송(건당 120원) → 고객 영상 시청 후 방문 → 사원 지명 100% 정계약
     </div>
     <p>본부장은 전용 방에서 발송 예산을 일괄 충전하고, 25개 사원 방별로 확보된 고객 DB에 모델하우스 내부 투어·분양 혜택·선착순 호지정 <strong>30초 동영상 웹푸시</strong>를 발송합니다.</p>
     <p>영상을 보고 모델하우스를 방문해 계약이 성사되면 <strong>해당 사원의 지명 고객으로 100% 인정</strong>되며 플랫폼은 별도 MGM을 받지 않습니다.</p>
+  </section>
+
+  <section class="card">
+    <h2>9. 이런 분양 현장이라면 지금 바로 적용하십시오 (본부장 체크리스트)</h2>
+    <ul class="check-list">
+      <li>✔ 물티슈·현수막·전단지에 매달 수백만 원을 쓰면서도 내 손에 남는 가망고객 DB가 없을 때</li>
+      <li>✔ 주말 모델하우스 워킹 방문객이 줄어, 주변 실차주·생활권 고객을 직접 끌어와야 할 때</li>
+      <li>✔ 선착순 호지정·계약 조건 변경 소식을 글자 문자가 아닌 생생한 30초 모델하우스 영상으로 알리고 싶을 때</li>
+      <li>✔ 플랫폼에 계약 수수료(MGM)를 떼이지 않고 사원 지명 MGM 100% 체제로 팀을 돌리고 싶을 때</li>
+    </ul>
   </section>
 
   <div class="bottom-cta">
