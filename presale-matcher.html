@@ -2544,11 +2544,11 @@ html, body {
 
             <div class="notice-box" style="background:#ffffff; border:2px solid #059669; border-radius:12px; padding:12px 13px;">
 
-              <div class="notice-title" style="display:inline-block; background:#059669; color:#ffffff; font-size:11px; font-weight:900; padding:3px 8px; border-radius:6px; margin-bottom:7px;">🚗 본부장 전용 · QR(400원/장) &amp; 웹푸시(120원/건)</div>
+              <div class="notice-title" style="display:inline-block; background:#059669; color:#ffffff; font-size:11px; font-weight:900; padding:3px 8px; border-radius:6px; margin-bottom:7px;">🚗 본부장 전용 · QR(일반 400원/고급 800원) &amp; 웹푸시(120원)</div>
 
               <div style="font-size:12px; color:#0f172a; line-height:1.6; font-weight:600;">
 
-                • <b style="color:#059669;">자동차 QR:</b> 최소 1,000장 (40만 원 · 장당 400원, VAT 별도)<br>
+                • <b style="color:#059669;">자동차 QR:</b> 일반형(원형) 400원 · 고급형(사각 메탈) 800원 (최소 1,000장, VAT 별도)<br>
 
                 • <b style="color:#059669;">동영상 웹푸시:</b> 건당 120원 (VAT 별도 · 사원 25개 방)<br>
 
@@ -4384,11 +4384,16 @@ window.closeWooriTermsModal = function() {
     <form onsubmit="submitDirectorQrOrder(event)">
       <label style="display:block; font-size:12px; color:#fde047; font-weight:800; margin-bottom:4px;">분양 현장명 (전용 방 이름)</label>
       <input id="ordSiteName" style="width:100%; box-sizing:border-box; padding:10px 12px; border-radius:8px; border:1px solid #334155; background:#071426; color:#fff; margin-bottom:10px;" required />
+      <label style="display:block; font-size:12px; color:#fde047; font-weight:800; margin-bottom:4px;">자동차 QR 타입 선택 (일반형 / 고급형)</label>
+      <select id="ordQrType" style="width:100%; box-sizing:border-box; padding:10px 12px; border-radius:8px; border:1px solid #334155; background:#071426; color:#fff; margin-bottom:10px;" onchange="updateOrderPrice()">
+        <option value="400">일반형 (60mm 원형 스티커) — 장당 400원 (VAT 별도)</option>
+        <option value="800">고급형 (45×60mm 사각 메탈 카드) — 장당 800원 (VAT 별도)</option>
+      </select>
       <label style="display:block; font-size:12px; color:#fde047; font-weight:800; margin-bottom:4px;">QR 수량 선택 (최소 1,000장 · 사원 25개 방 기준)</label>
       <select id="ordQty" style="width:100%; box-sizing:border-box; padding:10px 12px; border-radius:8px; border:1px solid #334155; background:#071426; color:#fff; margin-bottom:10px;" onchange="updateOrderPrice()">
-        <option value="1000">1,000장 (최소 수량 · 사원 25명 × 각 40장) — 400,000원 (VAT 별도)</option>
-        <option value="2000">2,000장 (사원 25명 × 각 80장) — 800,000원 (VAT 별도)</option>
-        <option value="3000">3,000장 (사원 25명 × 각 120장) — 1,200,000원 (VAT 별도)</option>
+        <option value="1000">1,000장 (최소 수량 · 사원 25명 × 각 40장)</option>
+        <option value="2000">2,000장 (사원 25명 × 각 80장)</option>
+        <option value="3000">3,000장 (사원 25명 × 각 120장)</option>
       </select>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
         <input id="ordDirectorName" style="width:100%; box-sizing:border-box; padding:10px 12px; border-radius:8px; border:1px solid #334155; background:#071426; color:#fff;" placeholder="본부장 성함" required />
@@ -4405,7 +4410,7 @@ window.closeWooriTermsModal = function() {
           <option value="카드결제">법인/개인 카드 결제 요청</option>
           <option value="후불협의">세금계산서 후불 협의</option>
         </select>
-        <div style="font-size:11.5px; color:#94a3b8;">※ 카드 공급가: 장당 400원(최소 1,000장, VAT 별도) / 30초 동영상 웹푸시: 건당 120원(VAT 별도)</div>
+        <div style="font-size:11.5px; color:#94a3b8;">※ 일반형 400원 / 고급형(사각 메탈) 800원 (최소 1,000장, VAT 별도) · 30초 동영상 웹푸시: 건당 120원</div>
       </div>
       <button type="submit" style="width:100%; background:#059669; color:#fff; border:none; border-radius:10px; padding:13px; font-size:14.5px; font-weight:900; cursor:pointer;">✅ 결제 신청 및 25사원 전용 방 즉시 개설하기</button>
     </form>
@@ -4425,14 +4430,17 @@ window.closeDirectorQrOrderModal = function() {
   document.getElementById("directorQrOrderModal").classList.remove("active");
 };
 window.updateOrderPrice = function() {
+  var unitPrice = Number((document.getElementById("ordQrType") && document.getElementById("ordQrType").value) || 400);
   var q = Number(document.getElementById("ordQty").value || 1000);
-  var supply = q * 400;
+  var supply = q * unitPrice;
   var total = Math.round(supply * 1.1);
   document.getElementById("ordTotalPrice").textContent = total.toLocaleString() + "원 (공급가 " + supply.toLocaleString() + "원 + VAT)";
 };
 window.submitDirectorQrOrder = async function(e) {
   e.preventDefault();
   var siteName = document.getElementById("ordSiteName").value.trim();
+  var unitPrice = Number((document.getElementById("ordQrType") && document.getElementById("ordQrType").value) || 400);
+  var qrType = unitPrice === 800 ? "고급형(사각 메탈 800원)" : "일반형(원형 400원)";
   var qty = Number(document.getElementById("ordQty").value || 1000);
   var directorName = document.getElementById("ordDirectorName").value.trim();
   var directorPhone = document.getElementById("ordDirectorPhone").value.trim();
@@ -4442,11 +4450,11 @@ window.submitDirectorQrOrder = async function(e) {
     await fetch("/api/presale-qr-system", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "create_order", siteName, builder: currentOrderBuilder, qty, directorName, directorPhone, deliveryAddress, paymentMethod })
+      body: JSON.stringify({ action: "create_order", siteName, builder: currentOrderBuilder, qrType, unitPrice, qty, directorName, directorPhone, deliveryAddress, paymentMethod })
     });
   } catch (err) {}
   closeDirectorQrOrderModal();
-  if (confirm("✅ [" + siteName + "] QR " + qty + "장 신청 및 전용 방(25개 방)이 개설되었습니다!\n\n지금 바로 전용 방으로 이동하시겠습니까?")) {
+  if (confirm("✅ [" + siteName + "] " + qrType + " " + qty + "장 신청 및 전용 방(25개 방)이 개설되었습니다!\n\n지금 바로 전용 방으로 이동하시겠습니까?")) {
     location.href = "/presale-room?site=" + encodeURIComponent(siteName);
   }
 };
