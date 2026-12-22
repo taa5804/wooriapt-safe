@@ -6,7 +6,7 @@
 
 const SUPABASE_URL =
   process.env.MART_SUPABASE_URL ||
-  "https://wpshlmijsscmlasqtapa.supabase.co";
+  "https://dcysjuxyjqtvkihdsjvv.supabase.co";
 
 const SUPABASE_KEY =
   process.env.MART_SUPABASE_ANON_KEY ||

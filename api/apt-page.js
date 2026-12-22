@@ -1,7 +1,7 @@
 "use strict";
 
 const SUPABASE_URL =
-  "https://wpshlmijsscmlasqtapa.supabase.co";
+  "https://dcysjuxyjqtvkihdsjvv.supabase.co";
 
 const SUPABASE_KEY =
   process.env.SUPABASE_SECRET_KEY ||

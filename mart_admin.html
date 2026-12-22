@@ -497,7 +497,7 @@ const SUPABASE_KEY =
   'sb_publishable_RZBX7u1v8MLBCfEJT0-eRg_jPcIulG2';
 
 const SETTLEMENT_SYNC_URL =
-  'https://wpshlmijsscmlasqtapa.supabase.co/functions/v1/settlement-account-sync';
+  'https://dcysjuxyjqtvkihdsjvv.supabase.co/functions/v1/settlement-account-sync';
 
 const SETTLEMENT_PUBLIC_KEY =
   'sb_publishable_3QLYewR-TXBd1mNfte6OJg_kre42L7K';
@@ -2145,7 +2145,7 @@ async function loadSettlementAccount() {
 async function loadInquiries() {
   if (!currentStoreId) return;
   try {
-    const res = await fetch("https://wpshlmijsscmlasqtapa.supabase.co/rest/v1/store_inquiry_messages?store_id=eq." + encodeURIComponent(currentStoreId) + "&select=*&order=created_at.asc", {
+    const res = await fetch("https://dcysjuxyjqtvkihdsjvv.supabase.co/rest/v1/store_inquiry_messages?store_id=eq." + encodeURIComponent(currentStoreId) + "&select=*&order=created_at.asc", {
       headers: {
         apikey: "sb_publishable_3QLYewR-TXBd1mNfte6OJg_kre42L7K",
         Authorization: "Bearer sb_publishable_3QLYewR-TXBd1mNfte6OJg_kre42L7K"
@@ -2193,7 +2193,7 @@ async function sendInquiry() {
     return;
   }
   try {
-    const response = await fetch("https://wpshlmijsscmlasqtapa.supabase.co/rest/v1/store_inquiry_messages", {
+    const response = await fetch("https://dcysjuxyjqtvkihdsjvv.supabase.co/rest/v1/store_inquiry_messages", {
       method: 'POST',
       headers: {
         apikey: "sb_publishable_3QLYewR-TXBd1mNfte6OJg_kre42L7K",
