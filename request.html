@@ -1062,6 +1062,7 @@ input:disabled{
       <input
         id="moveDate"
         type="date"
+        required
       >
 
       <label
@@ -2487,7 +2488,7 @@ async function savePropertyRequest(
     : null,
 
     moveDate:
-    $("#moveDate").value || ($("#moveFlexible").checked ? new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10) : ""),
+    $("#moveDate").value,
 
     moveFlexible:
     $("#moveFlexible").checked,
@@ -2722,14 +2723,14 @@ $("#requestForm").addEventListener("submit", function(e){
     /* 날짜 */
 
     if(
-      !$("#moveDate").value &&
-      !$("#moveFlexible").checked
+      !$("#moveDate").value
     ){
 
+      $("#moveDate").focus();
       return message(
         "error",
         current.move +
-        "을 선택하거나 ‘날짜 협의 가능’을 체크해 주세요."
+        "을(를) 달력에서 선택해 주세요."
       );
 
     }
